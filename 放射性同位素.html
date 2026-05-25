@@ -2908,7 +2908,6 @@ function showCardPreview(cardId) {
                         .hotspot { position:absolute; width:36px; height:36px; transform:translate(-50%,-50%); cursor:pointer; z-index:10; }
                         .hotspot-pulse { width:100%; height:100%; border-radius:50%; background:rgba(255,170,68,0.35); border:2px solid #ffaa44; animation:pulseRing 2s infinite; }
                         .hotspot:hover .hotspot-pulse { background:rgba(255,170,68,0.6); border-color:#ffcc66; animation:none; }
-                        .hotspot.found { pointer-events:none; }
                         .hotspot.found .hotspot-pulse { background:rgba(76,175,80,0.4); border-color:#4caf50; animation:none; }
 
                         @keyframes pulseRing {
@@ -3327,6 +3326,7 @@ function showCardPreview(cardId) {
 
         // ===== CT室热点交互 =====
         var ctFound = { ct1:false, ct2:false, ct3:false, ct4:false };
+        var ctMiniCollected = {};
         var ctCardData = {
             ct1: { title:'CT机架·X射线源', desc:'CT全称电子计算机X射线断层扫描，通过发射X射线穿透人体进行成像。<br><br><strong>防护措施</strong>：机房门外设红色信号灯，CT机架上方安装X射线警示灯，提醒非相关人员勿入。' },
             ct2: { title:'观察窗·散射线防护', desc:'医生在控制区操作时需要观察病人，需防止射线外泄。<br><br><strong>防护措施</strong>：使用高原子序数的<b>铅玻璃</b>，既能透光观察，又能有效屏蔽X射线。' },
@@ -3353,10 +3353,13 @@ function showCardPreview(cardId) {
                     var area = document.getElementById(collectionAreaId);
                     if (area) {
                         if (area.innerHTML.indexOf('完成') !== -1) area.innerHTML = '';
-                        var mini = document.createElement('div');
-                        mini.className = 'mini-card';
-                        mini.innerHTML = '<div class="mini-symbol">☢️</div><div class="mini-name">' + data.title.split('·')[0] + '</div>';
-                        area.appendChild(mini);
+                        if (!ctMiniCollected[cardId]) {
+                            ctMiniCollected[cardId] = true;
+                            var mini = document.createElement('div');
+                            mini.className = 'mini-card';
+                            mini.innerHTML = '<div class="mini-symbol">☢️</div><div class="mini-name">' + data.title.split('·')[0] + '</div>';
+                            area.appendChild(mini);
+                        }
                     }
                     if (window.updateCardCollection) window.updateCardCollection(cardId);
                 }, 300);
@@ -3417,6 +3420,7 @@ function showCardPreview(cardId) {
 
         // ===== 核电站热点交互 + 缩放 =====
         var nucFound = { nuc1:false, nuc2:false, nuc3:false, nuc4:false };
+        var nucMiniCollected = {};
         var nucCardData = {
             nuc1: { title:'第一道屏障·燃料芯块及包壳', desc:'铀-235吸收中子后发生裂变，释放能量及γ射线、中子射线。<br><br><strong>第一道屏障</strong>：燃料芯块及包壳（燃料棒），将放射性物质封闭在内部。', img:'barrier1.png' },
             nuc2: { title:'第二道屏障·钢制压力容器', desc:'容器内部发生剧烈的链式反应，产生高能射线与裂变产物。<br><br><strong>第二道屏障</strong>：坚固的钢制压力容器，能承受高压并阻挡射线外泄。', img:'barrier2.png' },
@@ -3445,10 +3449,13 @@ function showCardPreview(cardId) {
                     var area = document.getElementById('cardCollectionArea_step4');
                     if (area) {
                         if (area.innerHTML.indexOf('完成') !== -1) area.innerHTML = '';
-                        var mini = document.createElement('div');
-                        mini.className = 'mini-card';
-                        mini.innerHTML = '<div class="mini-symbol">☢️</div><div class="mini-name">' + data.title.split('·')[0] + '</div>';
-                        area.appendChild(mini);
+                        if (!nucMiniCollected[cardId]) {
+                            nucMiniCollected[cardId] = true;
+                            var mini = document.createElement('div');
+                            mini.className = 'mini-card';
+                            mini.innerHTML = '<div class="mini-symbol">☢️</div><div class="mini-name">' + data.title.split('·')[0] + '</div>';
+                            area.appendChild(mini);
+                        }
                     }
                     if (window.updateCardCollection) window.updateCardCollection(cardId);
                 }, 300);
@@ -3701,6 +3708,7 @@ function showCardPreview(cardId) {
             // 重置CT室模块
             ctFound = { ct1:false, ct2:false, ct3:false, ct4:false };
             ctRewardGiven = false;
+            ctMiniCollected = {};
             if (ctBadgesContainer) ctBadgesContainer.innerHTML = '';
             var ctHots = document.querySelectorAll('#ctOverlay .hotspot');
             ctHots.forEach(function(h) { h.classList.remove('found'); });
@@ -3708,6 +3716,7 @@ function showCardPreview(cardId) {
             // 重置核电站模块
             nucFound = { nuc1:false, nuc2:false, nuc3:false, nuc4:false };
             nucRewardGiven = false;
+            nucMiniCollected = {};
             if (nucBadgesContainer) nucBadgesContainer.innerHTML = '';
             var nucHots = document.querySelectorAll('#nuclearOverlay .hotspot');
             nucHots.forEach(function(h) { h.classList.remove('found'); });
