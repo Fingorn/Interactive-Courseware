@@ -332,8 +332,8 @@
         <div class="flow-bar" id="flowBar">
             <div class="flow-step active-step" data-step="1">📌 1. 同位素定义</div>
             <div class="flow-step" data-step="2">🧪 2. 人工发现史</div>
-            <div class="flow-step" data-step="3">⚙️ 3. 射线应用工坊</div>
-            <div class="flow-step" data-step="4">🛡️ 4. 防护法则</div>
+            <div class="flow-step" data-step="3">🛡️ 3. 防护法则</div>
+            <div class="flow-step" data-step="4">⚙️ 4. 射线应用工坊</div>
         </div>
 
         <div class="lab-main">
@@ -2538,8 +2538,8 @@ function showCardPreview(cardId) {
     </script>
 </div>
 
-                <!-- 步骤3：射线应用工坊 -->
-                <div id="step3Exp" class="exp-container">
+                <!-- 步骤4：射线应用工坊 -->
+                <div id="step4Exp" class="exp-container">
                     <style>
                         .match-area { display:flex; gap:24px; flex-wrap:wrap; min-height:400px; }
                         .match-column { flex:1; min-width:200px; display:flex; flex-direction:column; gap:12px; }
@@ -2815,8 +2815,8 @@ function showCardPreview(cardId) {
     })();
     </script>
 
-                <!-- 步骤4：防护法则 -->
-                <div id="step4Exp" class="exp-container">
+                <!-- 步骤3：防护法则 -->
+                <div id="step3Exp" class="exp-container">
                     <style>
                         .penetration-bench {
                             background: #0a1620; border: 2px solid #2d6a85;
@@ -2907,6 +2907,30 @@ function showCardPreview(cardId) {
 
                     <h4 style="font-size:1.5rem; margin-bottom:15px;">🛡️ 射线的危害及防护</h4>
 
+                    <!-- 视频/图片入口 -->
+                    <div style="display:flex; gap:16px; margin-bottom:20px;">
+                        <div style="flex:1; cursor:pointer; position:relative; overflow:hidden; border-radius:1rem; border:2px solid #2d6a85; transition:border-color 0.2s;"
+                             onmouseover="this.style.borderColor='#5fd9ff'" onmouseout="this.style.borderColor='#2d6a85'"
+                             id="sheldonTrigger">
+                            <img src="sheldon.gif" style="width:100%; height:auto; display:block;" alt="谢耳朵评价居里夫人">
+                            <div style="position:absolute; bottom:8px; right:8px; background:rgba(0,0,0,0.65); color:#ffaa44; padding:4px 12px; border-radius:20px; font-size:0.8rem;">🎬 点击播放</div>
+                        </div>
+                        <div style="flex:1; cursor:pointer; position:relative; overflow:hidden; border-radius:1rem; border:2px solid #2d6a85; transition:border-color 0.2s;"
+                             onmouseover="this.style.borderColor='#5fd9ff'" onmouseout="this.style.borderColor='#2d6a85'"
+                             id="curieTrigger">
+                            <img src="居里夫人的放射性头骨.png" style="width:100%; height:auto; display:block;" alt="居里夫人的放射性头骨">
+                            <div style="position:absolute; bottom:8px; right:8px; background:rgba(0,0,0,0.65); color:#ffaa44; padding:4px 12px; border-radius:20px; font-size:0.8rem;">🎬 点击播放</div>
+                        </div>
+                    </div>
+
+                    <!-- 视频弹窗 -->
+                    <div id="videoOverlay" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.92); backdrop-filter:blur(8px); z-index:3000; justify-content:center; align-items:center;">
+                        <div style="position:relative; width:90%; max-width:960px;">
+                            <button id="closeVideoBtn" style="position:absolute; top:-40px; right:0; background:none; border:none; color:white; font-size:2rem; cursor:pointer; z-index:1;">✕</button>
+                            <video id="popupVideo" controls style="width:100%; border-radius:12px; border:2px solid #d4af37;"></video>
+                        </div>
+                    </div>
+
                     <!-- 引入挑战：射线穿透能力识别 -->
                     <div class="step4-section" id="rayIdentifySection">
                         <h5>🔍 挑战 · 识别射线穿透能力</h5>
@@ -2952,71 +2976,7 @@ function showCardPreview(cardId) {
                         </div>
                     </div>
 
-                    <!-- 子模块1：射线穿透实验台 -->
-                    <div class="step4-section" id="penetrationSection">
-                        <h5>🧪 子模块1 · 射线穿透实验台</h5>
-                        <p style="font-size:0.9rem; color:#b4d0ec; margin-bottom:12px;">从下方设备区<b>点击选取</b>仪器，再<b>点击操作台槽位</b>放入。点击已放置的设备可取下。</p>
-
-                        <!-- 操作台 -->
-                        <div class="penetration-bench">
-                            <div style="font-size:0.85rem; color:#5fe4ff; margin-bottom:12px;">🔬 实验操作台</div>
-                            <div style="display:flex; gap:20px; justify-content:center; flex-wrap:wrap;">
-                                <div class="bench-slot" id="sourceSlot" data-slot="source">
-                                    <div class="slot-label">☢️ 射线源</div>
-                                    <div class="slot-content" id="sourceContent"><span style="color:#4a6a8a;">空</span></div>
-                                </div>
-                                <div style="display:flex; align-items:center; color:#5fd9ff; font-size:1.5rem;">→</div>
-                                <div class="bench-slot" id="shieldSlot" data-slot="shield">
-                                    <div class="slot-label">🛡️ 屏蔽材料</div>
-                                    <div class="slot-content" id="shieldContent"><span style="color:#4a6a8a;">空</span></div>
-                                </div>
-                                <div style="display:flex; align-items:center; color:#5fd9ff; font-size:1.5rem;">→</div>
-                                <div class="bench-slot bench-slot-detector" id="detectorSlot" data-slot="detector">
-                                    <div class="slot-label">📡 探测器</div>
-                                    <div class="slot-content" id="detectorContent"><span style="color:#4a6a8a;">空</span></div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- 探测器读数 -->
-                        <div class="detector-box" id="detectorReadout" style="display:none;">
-                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                                <div style="font-size:0.9rem; color:#8acbff;">📡 探测器读数</div>
-                                <div style="font-size:0.8rem; color:#6c8b9e;" id="detectorConfig">--</div>
-                            </div>
-                            <div style="display:flex; align-items:baseline; gap:8px; margin-top:8px;">
-                                <span style="font-size:0.85rem; color:#8acbff;">剩余强度:</span>
-                                <span class="intensity-val" id="intensityDisplay">--</span>
-                            </div>
-                            <div class="intensity-bar">
-                                <div class="intensity-fill" id="intensityFill" style="width:0%;"></div>
-                            </div>
-                            <div id="penetrationDetail" style="font-size:0.85rem; color:#b4d0ec; min-height:24px; margin-top:8px;"></div>
-                        </div>
-
-                        <!-- 设备区 -->
-                        <div class="equipment-tray">
-                            <div style="font-size:0.8rem; color:#8acbff; margin-bottom:10px;">📦 设备区（点击选取，亮起后点击操作台槽位放入）</div>
-                            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:center;">
-                                <span style="color:#8acbff; font-size:0.85rem;">射线源:</span>
-                                <button class="equip-item equip-source" data-equip="alpha">☢️ α源（氦核）</button>
-                                <button class="equip-item equip-source" data-equip="beta">⚡ β源（电子）</button>
-                                <button class="equip-item equip-source" data-equip="gamma">💥 γ源（电磁波）</button>
-                            </div>
-                            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:center; margin-top:8px;">
-                                <span style="color:#8acbff; font-size:0.85rem;">屏蔽材料:</span>
-                                <button class="equip-item equip-shield" data-equip="paper">📄 纸 0.1mm</button>
-                                <button class="equip-item equip-shield" data-equip="aluminum">🪨 铝板 3mm</button>
-                                <button class="equip-item equip-shield" data-equip="concrete">🏗️ 混凝土 5mm</button>
-                            </div>
-                            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:center; margin-top:8px;">
-                                <span style="color:#8acbff; font-size:0.85rem;">检测工具:</span>
-                                <button class="equip-item equip-detector" data-equip="detector">📡 射线探测器</button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 子模块2：防护原则配对 -->
+                    <!-- 子模块1：防护原则配对 -->
                     <div class="step4-section" id="protectionSection">
                         <h5>🧩 子模块2 · 防护原则配对</h5>
                         <p style="font-size:0.9rem; color:#b4d0ec; margin-bottom:12px;">将防护原则与正确的描述配对（点击原则，再点击描述）</p>
@@ -3079,6 +3039,30 @@ function showCardPreview(cardId) {
 
     <script>
     (function() {
+        // ===== 视频弹窗逻辑 =====
+        var videoOverlay = document.getElementById('videoOverlay');
+        var popupVideo = document.getElementById('popupVideo');
+        var closeVideoBtn = document.getElementById('closeVideoBtn');
+
+        function openVideo(src) {
+            popupVideo.src = src;
+            videoOverlay.style.display = 'flex';
+            popupVideo.play();
+        }
+
+        function closeVideo() {
+            popupVideo.pause();
+            popupVideo.src = '';
+            videoOverlay.style.display = 'none';
+        }
+
+        var sheldonTrigger = document.getElementById('sheldonTrigger');
+        var curieTrigger = document.getElementById('curieTrigger');
+        if (sheldonTrigger) { sheldonTrigger.addEventListener('click', function() { openVideo('谢耳朵评价居里夫人.mp4'); }); }
+        if (curieTrigger) { curieTrigger.addEventListener('click', function() { openVideo('居里夫人的遗骸.mp4'); }); }
+        if (closeVideoBtn) { closeVideoBtn.addEventListener('click', closeVideo); }
+        if (videoOverlay) { videoOverlay.addEventListener('click', function(e) { if (e.target === videoOverlay) closeVideo(); }); }
+
         // ===== 引入挑战：射线穿透能力识别 (Canvas绘制 + 选择题) =====
         var penetrationCanvas = document.getElementById('penetrationCanvas');
         if (penetrationCanvas) {
@@ -3250,163 +3234,7 @@ function showCardPreview(cardId) {
             });
         }
 
-        // ===== Step 4 Sub-module 1: Ray Penetration (设备放置交互) =====
-        var penetrationData = {
-            alpha:  { none: 100, paper: 5, aluminum: 0, concrete: 0 },
-            beta:   { none: 100, paper: 70, aluminum: 10, concrete: 1 },
-            gamma:  { none: 100, paper: 95, aluminum: 70, concrete: 15 }
-        };
-        var equipIcons = {
-            alpha:'☢️', beta:'⚡', gamma:'💥',
-            paper:'📄', aluminum:'🪨', concrete:'🏗️',
-            detector:'📡'
-        };
-        var equipNames = {
-            alpha:'α源（氦核）', beta:'β源（电子）', gamma:'γ源（电磁波）',
-            paper:'纸 0.1mm', aluminum:'铝板 3mm', concrete:'混凝土 5mm',
-            detector:'射线探测器'
-        };
-
-        var placedSource = null;
-        var placedShield = null;
-        var placedDetector = false;
-        var selectedEquip = null;
-
-        var sourceSlot = document.getElementById('sourceSlot');
-        var shieldSlot = document.getElementById('shieldSlot');
-        var detectorSlot = document.getElementById('detectorSlot');
-        var sourceContent = document.getElementById('sourceContent');
-        var shieldContent = document.getElementById('shieldContent');
-        var detectorContent = document.getElementById('detectorContent');
-        var detectorReadout = document.getElementById('detectorReadout');
-        var intensityDisplay = document.getElementById('intensityDisplay');
-        var intensityFill = document.getElementById('intensityFill');
-        var penetrationDetail = document.getElementById('penetrationDetail');
-        var detectorConfig = document.getElementById('detectorConfig');
-        var equipItems = document.querySelectorAll('#penetrationSection .equip-item');
-
-        var rayDescriptions = {
-            alpha: 'α粒子是氦核(⁴₂He)，质量大、电离能力强，但穿透力最弱，一张纸即可阻挡。',
-            beta: 'β粒子是高速电子，穿透力中等，可穿透纸张但被铝板大幅削弱。',
-            gamma: 'γ射线是高能电磁波，穿透力极强，需厚重混凝土或铅板才能有效屏蔽。'
-        };
-
-        function updateDetectorReadout() {
-            if (!placedSource || !placedDetector) {
-                detectorReadout.style.display = 'none';
-                return;
-            }
-            detectorReadout.style.display = 'block';
-            var shieldKey = placedShield || 'none';
-            var value = penetrationData[placedSource][shieldKey];
-            var shieldLabel = placedShield ? equipNames[placedShield] : '无屏蔽';
-            detectorConfig.innerText = equipNames[placedSource] + ' | ' + shieldLabel;
-            intensityDisplay.innerText = value + '%';
-            intensityFill.style.width = value + '%';
-            var desc = rayDescriptions[placedSource];
-            if (value <= 5) {
-                desc += ' 当前屏蔽材料可基本完全阻挡该射线。';
-            } else if (value <= 30) {
-                desc += ' 大部分被屏蔽，但仍有少量穿透。';
-            } else if (value <= 70) {
-                desc += ' 仅部分被屏蔽，需要更厚或更密的材料。';
-            } else {
-                desc += ' 该屏蔽材料效果较差，大部分射线穿透。';
-            }
-            penetrationDetail.innerText = desc;
-        }
-
-        function fillSlot(slotEl, contentEl, equipKey) {
-            contentEl.innerHTML = '<span style="font-size:1.8rem;">' + equipIcons[equipKey] + '</span><br><span style="font-size:0.85rem;">' + equipNames[equipKey] + '</span>';
-            slotEl.classList.add('slot-filled');
-            slotEl.title = '点击取下';
-        }
-
-        function clearSlot(slotEl, contentEl) {
-            contentEl.innerHTML = '<span style="color:#4a6a8a;">空</span>';
-            slotEl.classList.remove('slot-filled');
-            slotEl.title = '';
-        }
-
-        function setEquipUsed(equipKey, used) {
-            equipItems.forEach(function(item) {
-                if (item.dataset.equip === equipKey) {
-                    if (used) { item.classList.add('equip-used'); }
-                    else { item.classList.remove('equip-used'); }
-                }
-            });
-        }
-
-        // 点击设备 → 选中
-        equipItems.forEach(function(item) {
-            item.addEventListener('click', function(e) {
-                e.stopPropagation();
-                if (this.classList.contains('equip-used')) return;
-                equipItems.forEach(function(el) { el.classList.remove('equip-selected'); });
-                this.classList.add('equip-selected');
-                selectedEquip = this;
-            });
-        });
-
-        // 点击操作台槽位 → 放入设备 或 取下
-        function handleSlotClick(slotEl, contentEl, slotType) {
-            slotEl.addEventListener('click', function(e) {
-                e.stopPropagation();
-                var isFilled = slotEl.classList.contains('slot-filled');
-
-                if (isFilled) {
-                    // 取下设备
-                    var equipKey;
-                    if (slotType === 'source') { equipKey = placedSource; placedSource = null; }
-                    else if (slotType === 'shield') { equipKey = placedShield; placedShield = null; }
-                    else { equipKey = 'detector'; placedDetector = false; }
-                    clearSlot(slotEl, contentEl);
-                    setEquipUsed(equipKey, false);
-                    updateDetectorReadout();
-                    return;
-                }
-
-                // 放入设备
-                if (!selectedEquip) return;
-                var equipKey = selectedEquip.dataset.equip;
-                var valid = (slotType === 'source' && ['alpha','beta','gamma'].indexOf(equipKey) !== -1) ||
-                            (slotType === 'shield' && ['paper','aluminum','concrete'].indexOf(equipKey) !== -1) ||
-                            (slotType === 'detector' && equipKey === 'detector');
-                if (!valid) return;
-
-                // 如果该类型设备已放置，先取下旧的
-                if (slotType === 'source' && placedSource) { setEquipUsed(placedSource, false); }
-                else if (slotType === 'shield' && placedShield) { setEquipUsed(placedShield, false); }
-                else if (slotType === 'detector' && placedDetector) { setEquipUsed('detector', false); }
-
-                fillSlot(slotEl, contentEl, equipKey);
-                setEquipUsed(equipKey, true);
-                if (slotType === 'source') placedSource = equipKey;
-                else if (slotType === 'shield') placedShield = equipKey;
-                else placedDetector = true;
-
-                selectedEquip.classList.remove('equip-selected');
-                selectedEquip = null;
-
-                updateDetectorReadout();
-            });
-        }
-
-        handleSlotClick(sourceSlot, sourceContent, 'source');
-        handleSlotClick(shieldSlot, shieldContent, 'shield');
-        handleSlotClick(detectorSlot, detectorContent, 'detector');
-
-        // 点击文档空白处取消设备选中
-        document.addEventListener('click', function(e) {
-            if (!e.target.closest('.equip-item') && !e.target.closest('.bench-slot')) {
-                if (selectedEquip) {
-                    selectedEquip.classList.remove('equip-selected');
-                    selectedEquip = null;
-                }
-            }
-        });
-
-        // ===== Step 4 Sub-module 2: Protection Principles =====
+        // ===== 防护原则配对 =====
         var principleMapper = { time: '缩短时间', distance: '增大距离', shield: '使用屏蔽' };
         var matchedPrinciples = { time: false, distance: false, shield: false };
         var selectedPrinciple = null;
@@ -3494,21 +3322,8 @@ function showCardPreview(cardId) {
             });
         });
 
-        // ===== Reset all of Step 4 =====
+        // ===== Reset all =====
         document.getElementById('resetStep4Btn').addEventListener('click', function() {
-            // 重置穿透实验
-            if (placedSource) { setEquipUsed(placedSource, false); placedSource = null; }
-            if (placedShield) { setEquipUsed(placedShield, false); placedShield = null; }
-            if (placedDetector) { setEquipUsed('detector', false); placedDetector = false; }
-            clearSlot(sourceSlot, sourceContent);
-            clearSlot(shieldSlot, shieldContent);
-            clearSlot(detectorSlot, detectorContent);
-            if (selectedEquip) { selectedEquip.classList.remove('equip-selected'); selectedEquip = null; }
-            detectorReadout.style.display = 'none';
-            intensityDisplay.innerText = '--';
-            intensityFill.style.width = '0%';
-            penetrationDetail.innerText = '';
-
             // 重置射线识别选择题
             var sA = document.getElementById('selectA');
             var sB = document.getElementById('selectB');
@@ -3624,13 +3439,13 @@ function showCardPreview(cardId) {
                       ② 自发衰变：³⁰₁₅P → ³⁰₁₄Si + e⁺ + ν<br>
                       <br>💡 意义：打开人工放射性大门，获1935年诺贝尔化学奖。</p>
                       <p>🔬 实验台：三步实验 + 方程填空 + 磁场鉴定正电子。</p>`,
-                '3': `<p>⚙️ <strong>射线应用工坊 · 改变世界</strong><br>
+                '4': `<p>⚙️ <strong>射线应用工坊 · 改变世界</strong><br>
                       • 医疗：碘-131治疗甲状腺疾病。<br>
                       • 工业：钴-60 γ射线探伤，检测金属内部缺陷。<br>
                       • 农业/示踪：磷-32追踪肥料吸收路径。<br>
                       • 考古：碳-14半衰期5730年，测定文物年代。<br>
                       📊 即将加入：半衰期滑块模拟 + 应用场景互动。</p>`,
-                '4': `<p>🛡️ <strong>辐射安全与防护法则</strong><br>
+                '3': `<p>🛡️ <strong>辐射安全与防护法则</strong><br>
                       ✔ 外照射防护三原则：<br>
                        1. 缩短受照时间<br>
                        2. 增大与辐射源距离<br>
