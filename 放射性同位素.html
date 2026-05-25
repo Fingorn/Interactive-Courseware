@@ -3012,15 +3012,15 @@ function showCardPreview(cardId) {
                                     <div class="hotspot-pulse"></div>
                                 </div>
                                 <!-- 热点2: 观察窗 -->
-                                <div class="hotspot" id="ctHot2" data-id="ct2" style="left:62%; top:32%;">
+                                <div class="hotspot" id="ctHot2" data-id="ct2" style="left:90%; top:10%;">
                                     <div class="hotspot-pulse"></div>
                                 </div>
                                 <!-- 热点3: 机房大门 -->
-                                <div class="hotspot" id="ctHot3" data-id="ct3" style="left:50%; top:88%;">
+                                <div class="hotspot" id="ctHot3" data-id="ct3" style="left:85%; top:50%;">
                                     <div class="hotspot-pulse"></div>
                                 </div>
                                 <!-- 热点4: 机房墙体 -->
-                                <div class="hotspot" id="ctHot4" data-id="ct4" style="left:10%; top:50%;">
+                                <div class="hotspot" id="ctHot4" data-id="ct4" style="left:25%; top:20%;">
                                     <div class="hotspot-pulse"></div>
                                 </div>
                             </div>
@@ -3046,19 +3046,19 @@ function showCardPreview(cardId) {
                                 <img src="核电站.png" id="nuclearImg" style="display:block; border-radius:12px;" alt="核电站示意图">
                                 <div style="position:absolute; top:0; left:0; width:100%; height:100%;" id="nuclearOverlay">
                                     <!-- 热点1: 堆芯 -->
-                                    <div class="hotspot" id="nucHot1" data-id="nuc1" style="left:46%; top:52%;">
+                                    <div class="hotspot" id="nucHot1" data-id="nuc1" style="left:26%; top:72%;">
                                         <div class="hotspot-pulse"></div>
                                     </div>
                                     <!-- 热点2: 压力容器 -->
-                                    <div class="hotspot" id="nucHot2" data-id="nuc2" style="left:52%; top:58%;">
+                                    <div class="hotspot" id="nucHot2" data-id="nuc2" style="left:20%; top:55%;">
                                         <div class="hotspot-pulse"></div>
                                     </div>
                                     <!-- 热点3: 控制棒 -->
-                                    <div class="hotspot" id="nucHot3" data-id="nuc3" style="left:48%; top:38%;">
+                                    <div class="hotspot" id="nucHot3" data-id="nuc3" style="left:26%; top:64%;">
                                         <div class="hotspot-pulse"></div>
                                     </div>
                                     <!-- 热点4: 安全壳 -->
-                                    <div class="hotspot" id="nucHot4" data-id="nuc4" style="left:25%; top:72%;">
+                                    <div class="hotspot" id="nucHot4" data-id="nuc4" style="left:26%; top:35%;">
                                         <div class="hotspot-pulse"></div>
                                     </div>
                                 </div>
@@ -3405,10 +3405,11 @@ function showCardPreview(cardId) {
             hs.addEventListener('click', function(e) {
                 e.stopPropagation();
                 var id = this.getAttribute('data-id');
-                if (ctFound[id]) return;
-                ctFound[id] = true;
-                this.classList.add('found');
-                placeRadBadge(ctBadgesContainer, this);
+                if (!ctFound[id]) {
+                    ctFound[id] = true;
+                    this.classList.add('found');
+                    placeRadBadge(ctBadgesContainer, this);
+                }
                 showGenericCard(ctCardData[id], id, 'cardCollectionArea_step4');
                 checkCTComplete();
             });
@@ -3487,10 +3488,11 @@ function showCardPreview(cardId) {
             hs.addEventListener('click', function(e) {
                 e.stopPropagation();
                 var id = this.getAttribute('data-id');
-                if (nucFound[id]) return;
-                nucFound[id] = true;
-                this.classList.add('found');
-                placeRadBadge(nucBadgesContainer, this);
+                if (!nucFound[id]) {
+                    nucFound[id] = true;
+                    this.classList.add('found');
+                    placeRadBadge(nucBadgesContainer, this);
+                }
                 showNuclearCard(nucCardData[id], id);
                 checkNucComplete();
             });
@@ -4042,7 +4044,7 @@ function showCardAlbum() {
     overlay.className = 'album-overlay';
     
     let cardsHtml = '';
-    const cardOrder = ['protium', 'deuterium', 'tritium', 'knowledge', 'reaction1', 'positron', 'reaction2', 'neutrino', 'discovery', 'heritage', 'application_expert', 'protection_guard'];
+    const cardOrder = ['protium', 'deuterium', 'tritium', 'knowledge', 'reaction1', 'positron', 'reaction2', 'neutrino', 'discovery', 'heritage', 'application_expert', 'protection_guard', 'ct1', 'ct2', 'ct3', 'ct4', 'ct_expert', 'nuc1', 'nuc2', 'nuc3', 'nuc4', 'nuclear_guard'];
     
     cardOrder.forEach(cardId => {
         const isObtained = globalCollectedCards[cardId];
@@ -4073,7 +4075,7 @@ function showCardAlbum() {
                 ${cardsHtml}
             </div>
             <div style="margin-top: 20px; text-align: center; font-size: 0.8rem; color: #88aaff;">
-                共获得 ${obtainedCount} / 12 张卡牌
+                共获得 ${obtainedCount} / 22 张卡牌
             </div>
         </div>
     `;
