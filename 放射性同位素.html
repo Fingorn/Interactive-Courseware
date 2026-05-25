@@ -2903,6 +2903,30 @@ function showCardPreview(cardId) {
                             border: 1px solid #2d6a85;
                         }
                         .step4-section h5 { color: #5fe4ff; font-size: 1.1rem; margin-bottom: 15px; }
+
+                        /* 热点指示器 */
+                        .hotspot { position:absolute; width:36px; height:36px; transform:translate(-50%,-50%); cursor:pointer; z-index:10; }
+                        .hotspot-pulse { width:100%; height:100%; border-radius:50%; background:rgba(255,170,68,0.35); border:2px solid #ffaa44; animation:pulseRing 2s infinite; }
+                        .hotspot:hover .hotspot-pulse { background:rgba(255,170,68,0.6); border-color:#ffcc66; animation:none; }
+                        .hotspot.found { pointer-events:none; }
+                        .hotspot.found .hotspot-pulse { background:rgba(76,175,80,0.4); border-color:#4caf50; animation:none; }
+
+                        @keyframes pulseRing {
+                            0%,100% { transform:scale(1); opacity:0.7; }
+                            50% { transform:scale(1.6); opacity:0.25; }
+                        }
+
+                        /* 辐射标志贴图 */
+                        .rad-badge { position:absolute; transform:translate(-50%,-50%); font-size:1.8rem; z-index:20; pointer-events:none; animation:radPop 0.4s ease-out; text-shadow:0 0 12px rgba(255,170,68,0.8); }
+                        @keyframes radPop {
+                            0% { transform:translate(-50%,-50%) scale(0); opacity:0; }
+                            50% { transform:translate(-50%,-50%) scale(1.4); }
+                            100% { transform:translate(-50%,-50%) scale(1); opacity:1; }
+                        }
+
+                        /* 缩放容器 */
+                        .zoomable-container { position:relative; }
+                        .zoomable-container.grabbing { cursor:grabbing; }
                     </style>
 
                     <h4 style="font-size:1.5rem; margin-bottom:15px;">🛡️ 射线的危害及防护</h4>
@@ -2974,6 +2998,73 @@ function showCardPreview(cardId) {
                             <button class="exp-btn" id="verifyRayBtn" style="font-size:1rem; padding:10px 30px;">✅ 验证答案</button>
                             <span id="rayIdentifyFeedback" style="margin-left:12px; font-size:0.95rem;"></span>
                         </div>
+                    </div>
+
+                    <!-- CT室放射性识别 -->
+                    <div class="step4-section" id="ctRoomSection">
+                        <h5>🏥 探索 · CT室的辐射防护</h5>
+                        <p style="font-size:0.9rem; color:#b4d0ec; margin-bottom:12px;">点击图中你认为<b>有放射性的位置</b>，发现后该处会张贴辐射标志并弹出防护知识卡牌。</p>
+                        <div class="clickable-image-container" id="ctContainer" style="position:relative; display:inline-block; width:100%;">
+                            <img src="ctroom.png" style="width:100%; height:auto; display:block; border-radius:12px; border:1px solid #2d6a85;" alt="CT室示意图">
+                            <div style="position:absolute; top:0; left:0; width:100%; height:100%;" id="ctOverlay">
+                                <!-- 热点1: CT机架 -->
+                                <div class="hotspot" id="ctHot1" data-id="ct1" style="left:42%; top:38%;">
+                                    <div class="hotspot-pulse"></div>
+                                </div>
+                                <!-- 热点2: 观察窗 -->
+                                <div class="hotspot" id="ctHot2" data-id="ct2" style="left:62%; top:32%;">
+                                    <div class="hotspot-pulse"></div>
+                                </div>
+                                <!-- 热点3: 机房大门 -->
+                                <div class="hotspot" id="ctHot3" data-id="ct3" style="left:50%; top:88%;">
+                                    <div class="hotspot-pulse"></div>
+                                </div>
+                                <!-- 热点4: 机房墙体 -->
+                                <div class="hotspot" id="ctHot4" data-id="ct4" style="left:10%; top:50%;">
+                                    <div class="hotspot-pulse"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="ctBadges" style="display:none; position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none;"></div>
+                        <div style="text-align:center; margin-top:6px; font-size:0.8rem; color:#6c8b9e;">💡 提示：寻找CT机架、观察窗、大门和墙体位置</div>
+                    </div>
+
+                    <!-- 核电站防护识别（可缩放） -->
+                    <div class="step4-section" id="nuclearSection">
+                        <h5>☢️ 探索 · 核电站的多重屏障</h5>
+                        <p style="font-size:0.9rem; color:#b4d0ec; margin-bottom:8px;">点击图中核电站的<b>防护装置</b>，图片支持缩放查看细节。<b>发现后弹出防护卡牌。</b></p>
+                        <!-- 缩放工具栏 -->
+                        <div style="display:flex; gap:10px; align-items:center; justify-content:center; margin-bottom:10px; flex-wrap:wrap;">
+                            <button class="exp-btn" id="nuclearZoomIn" style="font-size:0.85rem; padding:5px 14px;">🔍 放大</button>
+                            <button class="exp-btn" id="nuclearZoomOut" style="font-size:0.85rem; padding:5px 14px;">🔎 缩小</button>
+                            <button class="exp-btn" id="nuclearZoomReset" style="font-size:0.85rem; padding:5px 14px;">🔄 重置</button>
+                            <span id="nuclearZoomLabel" style="color:#8acbff; font-size:0.85rem; min-width:50px;">100%</span>
+                        </div>
+                        <!-- 可缩放图片容器 -->
+                        <div class="zoomable-container" id="nuclearViewport" style="overflow:hidden; width:100%; height:500px; background:#050d14; border-radius:12px; border:1px solid #2d6a85; cursor:grab; position:relative;">
+                            <div id="nuclearWrapper" style="transform-origin:0 0; position:relative; display:inline-block;">
+                                <img src="核电站.png" id="nuclearImg" style="display:block; border-radius:12px;" alt="核电站示意图">
+                                <div style="position:absolute; top:0; left:0; width:100%; height:100%;" id="nuclearOverlay">
+                                    <!-- 热点1: 堆芯 -->
+                                    <div class="hotspot" id="nucHot1" data-id="nuc1" style="left:46%; top:52%;">
+                                        <div class="hotspot-pulse"></div>
+                                    </div>
+                                    <!-- 热点2: 压力容器 -->
+                                    <div class="hotspot" id="nucHot2" data-id="nuc2" style="left:52%; top:58%;">
+                                        <div class="hotspot-pulse"></div>
+                                    </div>
+                                    <!-- 热点3: 控制棒 -->
+                                    <div class="hotspot" id="nucHot3" data-id="nuc3" style="left:48%; top:38%;">
+                                        <div class="hotspot-pulse"></div>
+                                    </div>
+                                    <!-- 热点4: 安全壳 -->
+                                    <div class="hotspot" id="nucHot4" data-id="nuc4" style="left:25%; top:72%;">
+                                        <div class="hotspot-pulse"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="text-align:center; margin-top:6px; font-size:0.8rem; color:#6c8b9e;">🔍 滚轮缩放 | 拖拽平移 | 点击防护装置</div>
                     </div>
 
                     <!-- 子模块1：防护原则配对 -->
@@ -3234,6 +3325,267 @@ function showCardPreview(cardId) {
             });
         }
 
+        // ===== CT室热点交互 =====
+        var ctFound = { ct1:false, ct2:false, ct3:false, ct4:false };
+        var ctCardData = {
+            ct1: { title:'CT机架·X射线源', desc:'CT全称电子计算机X射线断层扫描，通过发射X射线穿透人体进行成像。<br><br><strong>防护措施</strong>：机房门外设红色信号灯，CT机架上方安装X射线警示灯，提醒非相关人员勿入。' },
+            ct2: { title:'观察窗·散射线防护', desc:'医生在控制区操作时需要观察病人，需防止射线外泄。<br><br><strong>防护措施</strong>：使用高原子序数的<b>铅玻璃</b>，既能透光观察，又能有效屏蔽X射线。' },
+            ct3: { title:'机房大门·穿透性辐射', desc:'门缝和门体是辐射防护的薄弱环节。<br><br><strong>防护措施</strong>：<b>铅防护门</b>，门内衬有铅板，净宽不小于1.2m，不设门槛以方便担架进出并确保密封性。' },
+            ct4: { title:'机房墙体·屏蔽防护', desc:'射线可能穿过普通墙体影响相邻房间。<br><br><strong>防护措施</strong>：墙体使用厚重混凝土或内嵌铅板，机房面积不小于30m²，利用距离衰减降低辐射剂量。' }
+        };
+        var ctRewardGiven = false;
+
+        function showGenericCard(data, cardId, collectionAreaId) {
+            var card = document.createElement('div');
+            card.className = 'physical-card';
+            card.style.left = ((window.innerWidth - 320) / 2) + 'px';
+            card.style.top = '25%';
+            card.innerHTML = '<div style="display:inline-block;padding:3px 15px;background:#7b4fbf;color:white;border-radius:20px;font-size:0.8rem;margin-bottom:12px;">稀有卡牌</div>' +
+                '<div style="font-size:1.1rem; font-weight:bold; color:#8b5a2b; margin-bottom:10px;">' + data.title + '</div>' +
+                '<div style="font-size:0.9rem; color:#5a4a2a; line-height:1.5; text-align:left; padding:0 8px;">' + data.desc + '</div>' +
+                '<div style="margin-top:14px; font-size:0.8rem; color:#b8860b;">✨ 点击收集 ✨</div>';
+            document.body.appendChild(card);
+            card.addEventListener('click', function(e) {
+                e.stopPropagation();
+                card.classList.add('collecting');
+                setTimeout(function() {
+                    card.remove();
+                    var area = document.getElementById(collectionAreaId);
+                    if (area) {
+                        if (area.innerHTML.indexOf('完成') !== -1) area.innerHTML = '';
+                        var mini = document.createElement('div');
+                        mini.className = 'mini-card';
+                        mini.innerHTML = '<div class="mini-symbol">☢️</div><div class="mini-name">' + data.title.split('·')[0] + '</div>';
+                        area.appendChild(mini);
+                    }
+                    if (window.updateCardCollection) window.updateCardCollection(cardId);
+                }, 300);
+            });
+        }
+
+        function placeRadBadge(container, hotspot) {
+            var badge = document.createElement('div');
+            badge.className = 'rad-badge';
+            badge.style.left = hotspot.style.left;
+            badge.style.top = hotspot.style.top;
+            badge.innerHTML = '☢️';
+            container.appendChild(badge);
+        }
+
+        function checkCTComplete() {
+            if (ctFound.ct1 && ctFound.ct2 && ctFound.ct3 && ctFound.ct4 && !ctRewardGiven) {
+                ctRewardGiven = true;
+                setTimeout(function() {
+                    var card = document.createElement('div');
+                    card.className = 'physical-card';
+                    card.style.left = ((window.innerWidth - 320) / 2) + 'px';
+                    card.style.top = '20%';
+                    card.innerHTML = '<div style="display:inline-block;padding:3px 15px;background:#7b4fbf;color:white;border-radius:20px;font-size:0.8rem;margin-bottom:12px;">稀有卡牌</div><div class="card-symbol">🏥</div><div class="card-name">CT防护专家</div><div class="card-desc">识别CT室内所有辐射源及防护措施</div><div style="margin-top:12px;font-size:0.8rem;color:#b8860b;">✨ 点击收集 ✨</div>';
+                    document.body.appendChild(card);
+                    card.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        card.classList.add('collecting');
+                        setTimeout(function() {
+                            card.remove();
+                            if (window.updateCardCollection) window.updateCardCollection('ct_expert');
+                        }, 300);
+                    });
+                }, 500);
+            }
+        }
+
+        // CT热点点击
+        var ctHotspots = document.querySelectorAll('#ctOverlay .hotspot');
+        var ctBadgesContainer = document.createElement('div');
+        ctBadgesContainer.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;';
+        var ctContainer = document.getElementById('ctContainer');
+        if (ctContainer) ctContainer.appendChild(ctBadgesContainer);
+
+        ctHotspots.forEach(function(hs) {
+            hs.addEventListener('click', function(e) {
+                e.stopPropagation();
+                var id = this.getAttribute('data-id');
+                if (ctFound[id]) return;
+                ctFound[id] = true;
+                this.classList.add('found');
+                placeRadBadge(ctBadgesContainer, this);
+                showGenericCard(ctCardData[id], id, 'cardCollectionArea_step4');
+                checkCTComplete();
+            });
+        });
+
+        // ===== 核电站热点交互 + 缩放 =====
+        var nucFound = { nuc1:false, nuc2:false, nuc3:false, nuc4:false };
+        var nucCardData = {
+            nuc1: { title:'第一道屏障·燃料芯块及包壳', desc:'铀-235吸收中子后发生裂变，释放能量及γ射线、中子射线。<br><br><strong>第一道屏障</strong>：燃料芯块及包壳（燃料棒），将放射性物质封闭在内部。', img:'barrier1.png' },
+            nuc2: { title:'第二道屏障·钢制压力容器', desc:'容器内部发生剧烈的链式反应，产生高能射线与裂变产物。<br><br><strong>第二道屏障</strong>：坚固的钢制压力容器，能承受高压并阻挡射线外泄。', img:'barrier2.png' },
+            nuc3: { title:'控制棒·镉棒吸收中子', desc:'中子是维持链式反应的"子弹"，若不控制会导致反应过快。<br><br><strong>调节方式</strong>：镉棒吸收中子的能力极强，通过插入深浅来控制反应功率。', img:null },
+            nuc4: { title:'第三道屏障·安全壳', desc:'防止极端情况下放射性物质扩散到环境。<br><br><strong>第三道屏障</strong>：厚达1-1.5米、内衬钢板的钢筋混凝土建筑物（安全壳），能屏蔽绝大部分射线。', img:'barrier3.png' }
+        };
+        var nucRewardGiven = false;
+
+        function showNuclearCard(data, cardId) {
+            var card = document.createElement('div');
+            card.className = 'physical-card';
+            card.style.left = ((window.innerWidth - 320) / 2) + 'px';
+            card.style.top = '20%';
+            var imgHtml = data.img ? '<img src="' + data.img + '" style="width:100%; max-width:260px; border-radius:10px; margin:10px 0; border:1px solid #d4af37;">' : '';
+            card.innerHTML = '<div style="display:inline-block;padding:3px 15px;background:#7b4fbf;color:white;border-radius:20px;font-size:0.8rem;margin-bottom:12px;">稀有卡牌</div>' +
+                '<div style="font-size:1.1rem; font-weight:bold; color:#8b5a2b; margin-bottom:8px;">' + data.title + '</div>' +
+                imgHtml +
+                '<div style="font-size:0.85rem; color:#5a4a2a; line-height:1.5; text-align:left; padding:0 8px;">' + data.desc + '</div>' +
+                '<div style="margin-top:14px; font-size:0.8rem; color:#b8860b;">✨ 点击收集 ✨</div>';
+            document.body.appendChild(card);
+            card.addEventListener('click', function(e) {
+                e.stopPropagation();
+                card.classList.add('collecting');
+                setTimeout(function() {
+                    card.remove();
+                    var area = document.getElementById('cardCollectionArea_step4');
+                    if (area) {
+                        if (area.innerHTML.indexOf('完成') !== -1) area.innerHTML = '';
+                        var mini = document.createElement('div');
+                        mini.className = 'mini-card';
+                        mini.innerHTML = '<div class="mini-symbol">☢️</div><div class="mini-name">' + data.title.split('·')[0] + '</div>';
+                        area.appendChild(mini);
+                    }
+                    if (window.updateCardCollection) window.updateCardCollection(cardId);
+                }, 300);
+            });
+        }
+
+        function checkNucComplete() {
+            if (nucFound.nuc1 && nucFound.nuc2 && nucFound.nuc3 && nucFound.nuc4 && !nucRewardGiven) {
+                nucRewardGiven = true;
+                setTimeout(function() {
+                    var card = document.createElement('div');
+                    card.className = 'physical-card';
+                    card.style.left = ((window.innerWidth - 320) / 2) + 'px';
+                    card.style.top = '20%';
+                    card.innerHTML = '<div style="display:inline-block;padding:3px 15px;background:#7b4fbf;color:white;border-radius:20px;font-size:0.8rem;margin-bottom:12px;">稀有卡牌</div><div class="card-symbol">☢️</div><div class="card-name">核安防护员</div><div class="card-desc">识别核电站所有防护装置及其屏障</div><div style="margin-top:12px;font-size:0.8rem;color:#b8860b;">✨ 点击收集 ✨</div>';
+                    document.body.appendChild(card);
+                    card.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        card.classList.add('collecting');
+                        setTimeout(function() {
+                            card.remove();
+                            if (window.updateCardCollection) window.updateCardCollection('nuclear_guard');
+                        }, 300);
+                    });
+                }, 500);
+            }
+        }
+
+        // 核电站热点点击
+        var nucHotspots = document.querySelectorAll('#nuclearOverlay .hotspot');
+        var nucBadgesContainer = document.createElement('div');
+        nucBadgesContainer.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;';
+        var nuclearOverlay = document.getElementById('nuclearOverlay');
+        if (nuclearOverlay) nuclearOverlay.appendChild(nucBadgesContainer);
+
+        nucHotspots.forEach(function(hs) {
+            hs.addEventListener('click', function(e) {
+                e.stopPropagation();
+                var id = this.getAttribute('data-id');
+                if (nucFound[id]) return;
+                nucFound[id] = true;
+                this.classList.add('found');
+                placeRadBadge(nucBadgesContainer, this);
+                showNuclearCard(nucCardData[id], id);
+                checkNucComplete();
+            });
+        });
+
+        // ===== 核电站图片缩放 =====
+        (function() {
+            var viewport = document.getElementById('nuclearViewport');
+            var wrapper = document.getElementById('nuclearWrapper');
+            var img = document.getElementById('nuclearImg');
+            var zoomLabel = document.getElementById('nuclearZoomLabel');
+            if (!viewport || !wrapper || !img) return;
+
+            var scale = 1;
+            var tx = 0, ty = 0;
+            var isDragging = false;
+            var dragStartX = 0, dragStartY = 0;
+            var dragTx = 0, dragTy = 0;
+            var minScale = 1, maxScale = 3, stepScale = 0.25;
+
+            function applyTransform() {
+                wrapper.style.transform = 'translate(' + tx + 'px, ' + ty + 'px) scale(' + scale + ')';
+                zoomLabel.innerText = Math.round(scale * 100) + '%';
+            }
+
+            function resetZoom() {
+                scale = 1; tx = 0; ty = 0;
+                applyTransform();
+                viewport.style.cursor = 'grab';
+            }
+            window.nuclearResetZoom = resetZoom;
+
+            document.getElementById('nuclearZoomIn').addEventListener('click', function() {
+                scale = Math.min(maxScale, scale + stepScale);
+                applyTransform();
+                viewport.style.cursor = scale > 1 ? 'grab' : 'default';
+            });
+            document.getElementById('nuclearZoomOut').addEventListener('click', function() {
+                scale = Math.max(minScale, scale - stepScale);
+                if (scale <= 1) { tx = 0; ty = 0; }
+                applyTransform();
+                viewport.style.cursor = scale > 1 ? 'grab' : 'default';
+            });
+            document.getElementById('nuclearZoomReset').addEventListener('click', resetZoom);
+
+            viewport.addEventListener('wheel', function(e) {
+                e.preventDefault();
+                var rect = viewport.getBoundingClientRect();
+                var mx = e.clientX - rect.left;
+                var my = e.clientY - rect.top;
+                var oldScale = scale;
+                if (e.deltaY < 0) scale = Math.min(maxScale, scale + stepScale);
+                else scale = Math.max(minScale, scale - stepScale);
+                if (scale <= 1) { tx = 0; ty = 0; }
+                else {
+                    tx = mx - (mx - tx) * (scale / oldScale);
+                    ty = my - (my - ty) * (scale / oldScale);
+                }
+                applyTransform();
+                viewport.style.cursor = scale > 1 ? 'grab' : 'default';
+            });
+
+            viewport.addEventListener('mousedown', function(e) {
+                if (scale <= 1) return;
+                isDragging = true;
+                dragStartX = e.clientX; dragStartY = e.clientY;
+                dragTx = tx; dragTy = ty;
+                viewport.classList.add('grabbing');
+                e.preventDefault();
+            });
+            window.addEventListener('mousemove', function(e) {
+                if (!isDragging) return;
+                tx = dragTx + (e.clientX - dragStartX);
+                ty = dragTy + (e.clientY - dragStartY);
+                applyTransform();
+            });
+            window.addEventListener('mouseup', function() {
+                if (isDragging) { isDragging = false; viewport.classList.remove('grabbing'); }
+            });
+
+            // 初始图片加载后自适应视口
+            if (img.complete) { fitImage(); } else { img.onload = fitImage; }
+            function fitImage() {
+                var vw = viewport.clientWidth;
+                var vh = viewport.clientHeight;
+                var iw = img.naturalWidth;
+                var ih = img.naturalHeight;
+                if (iw && ih && iw > vw) {
+                    var fitScale = vw / iw;
+                    img.style.width = '100%';
+                    img.style.height = 'auto';
+                }
+            }
+        })();
+
         // ===== 防护原则配对 =====
         var principleMapper = { time: '缩短时间', distance: '增大距离', shield: '使用屏蔽' };
         var matchedPrinciples = { time: false, distance: false, shield: false };
@@ -3343,6 +3695,22 @@ function showCardPreview(cardId) {
             descCards.forEach(function(c) { c.classList.remove('matched-p'); });
             protectionFeedback.innerHTML = '';
             internalInfo.style.display = 'none';
+
+            // 重置CT室模块
+            ctFound = { ct1:false, ct2:false, ct3:false, ct4:false };
+            ctRewardGiven = false;
+            if (ctBadgesContainer) ctBadgesContainer.innerHTML = '';
+            var ctHots = document.querySelectorAll('#ctOverlay .hotspot');
+            ctHots.forEach(function(h) { h.classList.remove('found'); });
+
+            // 重置核电站模块
+            nucFound = { nuc1:false, nuc2:false, nuc3:false, nuc4:false };
+            nucRewardGiven = false;
+            if (nucBadgesContainer) nucBadgesContainer.innerHTML = '';
+            var nucHots = document.querySelectorAll('#nuclearOverlay .hotspot');
+            nucHots.forEach(function(h) { h.classList.remove('found'); });
+            // 重置核电站缩放
+            if (typeof window.nuclearResetZoom === 'function') window.nuclearResetZoom();
 
             var area = document.getElementById('cardCollectionArea_step4');
             if (area) area.innerHTML = '<div style="color:#6c8b9e; font-size:0.8rem;">完成防护原则配对后获得卡牌</div>';
@@ -3538,7 +3906,17 @@ function showCardPreview(cardId) {
             discovery: 'legend',
             heritage: 'rare',
             application_expert: 'rare',
-            protection_guard: 'rare'
+            protection_guard: 'rare',
+            ct1: 'rare',
+            ct2: 'rare',
+            ct3: 'rare',
+            ct4: 'rare',
+            ct_expert: 'legend',
+            nuc1: 'rare',
+            nuc2: 'rare',
+            nuc3: 'rare',
+            nuc4: 'rare',
+            nuclear_guard: 'legend'
         };
         
         // 卡牌显示名称
@@ -3554,7 +3932,17 @@ function showCardPreview(cardId) {
             discovery: '人工放射性同位素的发现',
             heritage: '家族传承：210Pb，alpha放射源',
             application_expert: '射线应用专家',
-            protection_guard: '辐射安全卫士'
+            protection_guard: '辐射安全卫士',
+            ct1: 'CT机架·X射线源',
+            ct2: '观察窗·散射线防护',
+            ct3: '机房大门·穿透性辐射',
+            ct4: '机房墙体·屏蔽防护',
+            ct_expert: 'CT防护专家',
+            nuc1: '第一道屏障·燃料芯块及包壳',
+            nuc2: '第二道屏障·钢制压力容器',
+            nuc3: '控制棒·镉棒吸收中子',
+            nuc4: '第三道屏障·安全壳',
+            nuclear_guard: '核安防护员'
         };
         
         // 卡牌符号
@@ -3570,7 +3958,17 @@ function showCardPreview(cardId) {
             discovery: '🏅',
             heritage: '☢️',
             application_expert: '🏆',
-            protection_guard: '🛡️'
+            protection_guard: '🛡️',
+            ct1: '🩻',
+            ct2: '🪟',
+            ct3: '🚪',
+            ct4: '🧱',
+            ct_expert: '🏥',
+            nuc1: '⚡',
+            nuc2: '🛡️',
+            nuc3: '⚙️',
+            nuc4: '🏗️',
+            nuclear_guard: '☢️'
         };
         
         // 卡牌描述
@@ -3586,7 +3984,17 @@ function showCardPreview(cardId) {
             discovery: '约里奥-居里夫妇 · 1934年',
             heritage: '约里奥-居里家族传承的α放射源（钋-210）',
             application_expert: '成功配对放射性同位素的所有典型应用',
-            protection_guard: '掌握射线特性及外照射防护三原则'
+            protection_guard: '掌握射线特性及外照射防护三原则',
+            ct1: 'X射线穿透人体进行成像，工作指示灯警示非相关人员勿入',
+            ct2: '铅玻璃既能透光观察，又能有效屏蔽X射线',
+            ct3: '铅防护门，门内衬有铅板，确保密封性',
+            ct4: '厚重混凝土或内嵌铅板墙体，利用距离衰减',
+            ct_expert: '识别CT室内所有辐射源及防护措施',
+            nuc1: '燃料芯块及包壳将放射性物质封闭在内部',
+            nuc2: '坚固钢制压力容器承受高压并阻挡射线外泄',
+            nuc3: '镉棒吸收中子，通过插入深浅控制反应功率',
+            nuc4: '厚达1-1.5米钢筋混凝土安全壳屏蔽绝大部分射线',
+            nuclear_guard: '识别核电站所有防护装置及其屏障'
         };
         
         // 全局卡牌收集状态
@@ -3602,7 +4010,17 @@ function showCardPreview(cardId) {
             discovery: false,
             heritage: false,
             application_expert: false,
-            protection_guard: false
+            protection_guard: false,
+            ct1: false,
+            ct2: false,
+            ct3: false,
+            ct4: false,
+            ct_expert: false,
+            nuc1: false,
+            nuc2: false,
+            nuc3: false,
+            nuc4: false,
+            nuclear_guard: false
         };
 
         // 从 step1Exp 和 step2Exp 同步卡牌状态
