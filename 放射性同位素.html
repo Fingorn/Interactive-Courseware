@@ -3040,7 +3040,7 @@ function showCardPreview(cardId) {
                             <span id="nuclearZoomLabel" style="color:#8acbff; font-size:0.85rem; min-width:50px;">100%</span>
                         </div>
                         <!-- 可缩放图片容器 -->
-                        <div class="zoomable-container" id="nuclearViewport" style="overflow:hidden; width:100%; height:500px; background:#050d14; border-radius:12px; border:1px solid #2d6a85; cursor:grab; position:relative;">
+                        <div class="zoomable-container" id="nuclearViewport" style="overflow:hidden; width:100%; height:620px; background:#050d14; border-radius:12px; border:1px solid #2d6a85; cursor:grab; position:relative;">
                             <div id="nuclearWrapper" style="transform-origin:0 0; position:relative; display:inline-block;">
                                 <img src="核电站.png" id="nuclearImg" style="display:block; border-radius:12px;" alt="核电站示意图">
                                 <div style="position:absolute; top:0; left:0; width:100%; height:100%;" id="nuclearOverlay">
@@ -3583,15 +3583,8 @@ function showCardPreview(cardId) {
             // 初始图片加载后自适应视口
             if (img.complete) { fitImage(); } else { img.onload = fitImage; }
             function fitImage() {
-                var vw = viewport.clientWidth;
-                var vh = viewport.clientHeight;
-                var iw = img.naturalWidth;
-                var ih = img.naturalHeight;
-                if (iw && ih && iw > vw) {
-                    var fitScale = vw / iw;
-                    img.style.width = '100%';
-                    img.style.height = 'auto';
-                }
+                img.style.width = '100%';
+                img.style.height = 'auto';
             }
         })();
 
