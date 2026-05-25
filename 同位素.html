@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>放射性同位素 · 交互式公开课</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+            background: #0a0f1a;
+            height: 100vh;
+            overflow: hidden;
+            color: #eef5ff;
+        }
+        .spa-app { width: 100%; height: 100%; position: relative; }
+        .page {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.45s ease-in-out, visibility 0.45s;
+            overflow-y: auto;
+        }
+        .page.active { opacity: 1; visibility: visible; z-index: 10; }
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: #1e2a3a; }
+        ::-webkit-scrollbar-thumb { background: #2c9bb0; border-radius: 10px; }
+
+        /* 背景介绍页 */
+        .intro-page {
+            background: radial-gradient(ellipse at 30% 35%, #0a142f, #02060c);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+        .intro-card {
+            max-width: 780px;
+            background: rgba(8,28,45,0.55);
+            backdrop-filter: blur(14px);
+            border-radius: 2.5rem;
+            padding: 2.8rem 2.5rem;
+            border: 1px solid rgba(0,210,255,0.35);
+            box-shadow: 0 25px 45px rgba(0,0,0,0.5);
+            text-align: center;
+            animation: fadeUp 0.8s ease;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(25px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+        .intro-card h1 {
+            font-size: 3rem;
+            font-weight: 650;
+            background: linear-gradient(125deg, #fff, #7ad0ff, #2dd4bf);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .intro-card .sub { color: #8acbff; letter-spacing: 2px; font-size: 0.9rem; }
+        .intro-text {
+            text-align: left;
+            background: #071a28aa;
+            padding: 1.6rem;
+            border-radius: 1.8rem;
+            margin: 2rem 0;
+            line-height: 1.65;
+        }
+        .enter-btn {
+            background: #1d7e8c;
+            border: none;
+            padding: 12px 36px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: white;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 0 12px #0ef6;
+        }
+        .enter-btn:hover { background: #0fa5b5; transform: scale(1.02); }
+
+        /* 主实验台 */
+        .lab-page {
+            background: #0b1120;
+            display: flex;
+            flex-direction: column;
+        }
+        .flow-bar {
+            background: #0f1829dd;
+            backdrop-filter: blur(12px);
+            padding: 0.8rem 2rem;
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #1e4770;
+            z-index: 15;
+        }
+        .flow-step {
+            background: transparent;
+            border: 1px solid #2c6485;
+            color: #b4d0ec;
+            padding: 8px 24px;
+            border-radius: 60px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .flow-step.active-step {
+            background: #1d7e8c;
+            border-color: #7ae2ff;
+            color: white;
+            box-shadow: 0 0 6px #0ef;
+        }
+        .lab-main {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+            padding: 24px 28px;
+            gap: 26px;
+            min-height: 0;
+        }
+        .console {
+            flex: 2.2;
+            background: #0e1729cc;
+            backdrop-filter: blur(4px);
+            border-radius: 2rem;
+            border: 1px solid #2d6a85;
+            padding: 24px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .notebook {
+            flex: 1;
+            background: #071523dd;
+            backdrop-filter: blur(8px);
+            border-radius: 1.8rem;
+            border-left: 3px solid #0ef;
+            padding: 22px 20px;
+            overflow-y: auto;
+            box-shadow: -6px 0 18px rgba(0,0,0,0.4);
+        }
+        .notebook h3 {
+            color: #5fe4ff;
+            margin-bottom: 18px;
+            font-size: 1.2rem;
+            border-bottom: 1px solid #2e7c94;
+            padding-bottom: 8px;
+        }
+        .note-inner { line-height: 1.55; color: #d3edff; font-size: 0.9rem; }
+        .exp-container { display: none; animation: fadeContent 0.25s ease; }
+        .exp-container.active-exp { display: block; }
+        @keyframes fadeContent {
+            from { opacity: 0; transform: translateY(6px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+        .placeholder-lab {
+            background: #071e2d60;
+            border-radius: 1.8rem;
+            padding: 28px 20px;
+            text-align: center;
+            border: 1px dashed #3c8ca8;
+        }
+        .placeholder-lab h4 { color: #7fd4f0; margin-bottom: 12px; }
+        .tag-future { background: #215f72; display: inline-block; padding: 5px 15px; border-radius: 40px; font-size: 0.75rem; }
+
+        /* 粒子样式 */
+        .particle { transition: transform 0.1s; user-select: none; }
+        .particle:active { cursor: grabbing; }
+        .nucleon {
+            position: absolute;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            font-weight: bold;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            transform: translate(-50%, -50%);
+        }
+        @keyframes cardPop {
+            0% { transform: scale(0.2) rotate(-15deg); opacity: 0; }
+            50% { transform: scale(1.08) rotate(2deg); }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        @keyframes cardCollect {
+            0% { transform: scale(1) rotate(0deg); opacity: 1; }
+            100% { transform: scale(0.2) rotate(360deg); opacity: 0; }
+        }
+        .physical-card {
+            position: fixed;
+            z-index: 1000;
+            width: 320px;
+            background: linear-gradient(145deg, #fff8e7, #f5e6c8);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.4), 0 0 0 2px #d4af37, 0 0 0 5px #b8860b;
+            text-align: center;
+            cursor: pointer;
+            animation: cardPop 0.4s ease-out;
+        }
+        .physical-card .card-symbol { font-size: 3rem; font-weight: bold; color: #1a4a5e; }
+        .physical-card .card-name { font-size: 1.8rem; font-weight: bold; color: #8b5a2b; border-bottom: 2px solid #d4af37; display: inline-block; }
+        .physical-card .card-nucleus { margin: 15px auto; width: 120px; height: 120px; position: relative; background: #1a3a4a; border-radius: 50%; }
+        .physical-card .card-desc { font-size: 1.2rem; color: #5a4a2a; margin: 12px 0; }
+        .physical-card.collecting { animation: cardCollect 0.3s ease-out forwards; pointer-events: none; }
+        .mini-card {
+            background: linear-gradient(145deg, #fff8e7, #f0e0c0);
+            border-radius: 12px;
+            padding: 10px 12px;
+            width: 100px;
+            text-align: center;
+            cursor: pointer;
+            border: 1px solid #d4af37;
+            transition: transform 0.1s;
+        }
+        .mini-card:hover { transform: translateY(-3px); }
+        .mini-card .mini-symbol { font-size: 1.8rem; font-weight: bold; color: #1a4a5e; }
+        .mini-card .mini-name { font-size: 0.9rem; color: #8b5a2b; }
+        .preview-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .preview-card {
+            background: linear-gradient(145deg, #fff8e7, #f5e6c8);
+            border-radius: 28px;
+            padding: 35px;
+            text-align: center;
+            border: 3px solid #d4af37;
+            max-width: 420px;
+        }
+        .close-preview { margin-top: 20px; background: #d4af37; border: none; padding: 8px 30px; border-radius: 40px; cursor: pointer; font-weight: bold; }
+        #synthesizeKnowledgeBtn { font-size: 1.2rem !important; padding: 14px 32px !important; background: linear-gradient(135deg, #ffaa44, #ff8844); border: none; border-radius: 60px; cursor: pointer; font-weight: bold; }
+        #resetAssemblyBtn { position: absolute; top: -15px; right: -15px; background: #5a3a2c; border: none; color: white; width: 36px; height: 36px; border-radius: 50%; font-size: 1.2rem; cursor: pointer; z-index: 10; }
+
+        /* 卡牌图鉴弹窗 */
+        .album-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            backdrop-filter: blur(10px);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .album-container {
+            background: linear-gradient(145deg, #1a2a3a, #0f1a25);
+            border-radius: 2rem;
+            width: 90%;
+            max-width: 800px;
+            max-height: 80%;
+            overflow-y: auto;
+            padding: 25px;
+            border: 2px solid #d4af37;
+        }
+        .album-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; border-bottom: 2px solid #d4af37; padding-bottom: 15px; }
+        .album-header h2 { color: #d4af37; font-size: 1.5rem; }
+        .close-album { background: #5a3a2c; border: none; color: white; padding: 8px 20px; border-radius: 30px; cursor: pointer; }
+        .album-grid { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; }
+        .album-card {
+            width: 180px;
+            background: linear-gradient(145deg, #fff8e7, #f5e6c8);
+            border-radius: 16px;
+            padding: 15px;
+            text-align: center;
+            border: 2px solid #d4af37;
+            opacity: 0.6;
+            filter: grayscale(0.5);
+        }
+        .album-card.obtained { opacity: 1; filter: grayscale(0); }
+        .album-card .card-rank.common { background: #2d6a4f; color: white; display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.7rem; }
+        .album-card .card-rank.legend { background: #d4af37; color: #1a3a4a; display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.7rem; }
+        .album-card .card-symbol-large { font-size: 2rem; font-weight: bold; color: #1a4a5e; margin: 10px 0; }
+        .album-card .card-name-large { font-size: 1rem; font-weight: bold; color: #8b5a2b; }
+        .album-card .card-desc-small { font-size: 0.7rem; color: #5a4a2a; }
+        .not-obtained-text { color: #999; font-size: 0.8rem; margin-top: 15px; }
+    </style>
+</head>
+<body>
+<div class="spa-app">
+    <!-- 页面1：背景介绍 -->
+    <div id="introPage" class="page active">
+        <div class="intro-page">
+            <div class="intro-card">
+                <h1>⚛️ 同位素调查局</h1>
+                <div class="sub">放射性同位素 · 科学探案之旅</div>
+                <div class="intro-text">
+                    <p style="margin-bottom: 1rem;">🔍 <strong>故事背景</strong><br>
+                    城市出现离奇事件：一件珍贵文物无法判定真伪、一片农田作物发生奇异突变、一位患者急需精准的甲状腺治疗……所有线索都指向微观世界的神秘力量——<strong style="color:#0ef;">放射性同位素</strong>。</p>
+                    <p>你将作为实习特工进入虚拟实验室，通过动手实验，理解什么是同位素、放射性同位素如何被发现、又在医疗/工业/考古中创造奇迹，并学会安全防护。</p>
+                    <p style="margin-top: 1rem;">📖 教材：粤教版物理选修第三册 · 第五章第四节 | 放射性同位素</p>
+                </div>
+                <button class="enter-btn" id="enterLabBtn">🔬 进入实验总部 →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页面2：主实验台 -->
+    <div id="labPage" class="page lab-page">
+        <button id="backToIntroBtn" style="position: absolute; top: 20px; right: 24px; background: #1a3e4c; border: 1px solid #5fd9ff; color: #b9f3ff; padding: 8px 18px; border-radius: 40px; font-size: 0.8rem; cursor: pointer; z-index: 100;">🏠 返回背景介绍</button>
+        <button id="cardAlbumBtn" style="position: absolute; top: 20px; right: 110px; background: #d4af37; border: none; color: #1a3a4a; padding: 8px 18px; border-radius: 40px; font-size: 0.8rem; cursor: pointer; z-index: 100; font-weight: bold;">📚 卡牌图鉴</button>
+
+        <div class="flow-bar" id="flowBar">
+            <div class="flow-step active-step" data-step="1">📌 1. 同位素定义</div>
+            <div class="flow-step" data-step="2">🧪 2. 人工发现史</div>
+            <div class="flow-step" data-step="3">⚙️ 3. 射线应用工坊</div>
+            <div class="flow-step" data-step="4">🛡️ 4. 防护法则</div>
+        </div>
+
+        <div class="lab-main">
+            <div class="console" id="consoleArea">
+                <!-- 步骤1：同位素鉴定所 -->
+                <div id="step1Exp" class="exp-container active-exp">
+                    <div style="background: #0e1729cc; border-radius: 1.8rem; padding: 24px;">
+                        <h4 style="margin-bottom: 16px; font-size: 1.6rem;">🧬 任务 1 · 同位素鉴定所</h4>
+                        <p style="margin-bottom: 24px; font-size: 1.2rem;">质子数相同（均为1），中子数不同 → 氢的同位素家族</p>
+                        <div style="display: flex; justify-content: space-around; align-items: flex-start; gap: 20px; flex-wrap: wrap;">
+                            <div style="background: rgba(255,80,80,0.15); border: 2px solid #ff6666; border-radius: 1.2rem; padding: 20px; width: 160px; text-align: center;">
+                                <div style="font-size: 1.2rem; color: #ff8888;">🔴 质子</div>
+                                <div id="protonBasket_step1" style="display: flex; justify-content: center; gap: 12px; margin-top: 10px;">
+                                    <div class="particle proton" data-type="proton" draggable="true" style="width: 65px; height: 65px; background: radial-gradient(circle at 35% 35%, #ff6666, #aa2222); border-radius: 50%; cursor: grab; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; font-weight: bold;">P</div>
+                                </div>
+                                <div style="font-size: 0.85rem; margin-top: 10px; color: #ff8888;">✨ 无限拖拽</div>
+                            </div>
+
+                            <div style="position: relative; display: inline-block; margin: 0 auto;">
+                                <div id="assemblyZone_step1" style="width: 300px; min-height: 220px; background: radial-gradient(circle, #1a3a4a, #0a202e); border: 3px solid #00d4ff; border-radius: 50%; display: flex; justify-content: center; align-items: center; position: relative; margin: 0 auto;">
+                                    <div id="nucleusVisual" style="position: relative; width: 160px; height: 160px;"></div>
+                                    <div style="position: absolute; bottom: -32px; color: #00d4ff; font-size: 0.9rem; text-align: center; width: 100%;">↓ 拖拽粒子到此 ↓</div>
+                                </div>
+                                <button id="resetAssemblyBtn" style="position: absolute; top: -15px; right: -15px; background: #5a3a2c; border: none; color: white; width: 36px; height: 36px; border-radius: 50%; font-size: 1.2rem; cursor: pointer;">🔄</button>
+                            </div>
+
+                            <div style="background: rgba(80,150,255,0.15); border: 2px solid #66aaff; border-radius: 1.2rem; padding: 20px; width: 160px; text-align: center;">
+                                <div style="font-size: 1.2rem; color: #88aaff;">🔵 中子</div>
+                                <div id="neutronBasket_step1" style="display: flex; justify-content: center; gap: 12px; margin-top: 10px;">
+                                    <div class="particle neutron" data-type="neutron" draggable="true" style="width: 65px; height: 65px; background: radial-gradient(circle at 35% 35%, #66aaff, #2255aa); border-radius: 50%; cursor: grab; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; font-weight: bold;">N</div>
+                                </div>
+                                <div style="font-size: 0.85rem; margin-top: 10px; color: #88aaff;">✨ 无限拖拽</div>
+                            </div>
+                        </div>
+
+                        <div id="knowledgeBtnContainer_step1" style="text-align: center; margin-top: 25px;"></div>
+
+                        <div id="cardCollectionZone" style="margin-top: 35px; background: rgba(0,0,0,0.3); border-radius: 1rem; padding: 18px;">
+                            <div style="font-size: 1rem; margin-bottom: 12px; color: #88aaff;">📦 卡牌收集册</div>
+                            <div id="cardCollectionArea" style="display: flex; gap: 15px; flex-wrap: wrap; justify-content: center; min-height: 100px;">
+                                <div style="color: #6c8b9e; font-size: 0.9rem;">暂无卡牌，合成原子核后点击卡牌收集</div>
+                            </div>
+                        </div>
+                        <div style="margin-top: 20px; text-align: center; font-size: 0.9rem;">✨ 拖拽质子(P)和中子(N)到操作台 → 正确组合 → 弹出卡牌 → 点击卡牌收集</div>
+                    </div>
+                </div>
+
+                <div id="step2Exp" class="exp-container"><div class="placeholder-lab"><h4>⚡ 约里奥-居里夫妇 · 人工放射性</h4><p>α粒子轰击铝箔 → 磷-30</p><span class="tag-future">即将开放</span></div></div>
+                <div id="step3Exp" class="exp-container"><div class="placeholder-lab"><h4>📡 射线应用工坊</h4><p>医疗、工业、考古应用</p><span class="tag-future">即将开放</span></div></div>
+                <div id="step4Exp" class="exp-container"><div class="placeholder-lab"><h4>🛡️ 辐射防护三原则</h4><p>时间、距离、屏蔽</p><span class="tag-future">即将开放</span></div></div>
+            </div>
+
+            <div class="notebook" id="notebook">
+                <h3>📘 知识笔记本</h3>
+                <div class="note-inner" id="noteContent">
+                    <p>✨ <strong>当前任务：同位素定义</strong><br>同位素：质子数相同、中子数不同的原子互称同位素。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// ========= 主交互脚本 =========
+(function() {
+    let currentProtons = 0;
+    let currentNeutrons = 0;
+    let collectedCards = { protium: false, deuterium: false, tritium: false, knowledge: false };
+    
+    const cardData = {
+        protium: { symbol: "¹₁H", name: "氕 (Protium)", desc: "1个质子 · 0个中子", typeDesc: "最常见的氢同位素", particles: [{ type: 'proton', x: 50, y: 50 }] },
+        deuterium: { symbol: "²₁H", name: "氘 (Deuterium)", desc: "1个质子 · 1个中子", typeDesc: "又称重氢", particles: [{ type: 'proton', x: 35, y: 50 }, { type: 'neutron', x: 65, y: 50 }] },
+        tritium: { symbol: "³₁H", name: "氚 (Tritium)", desc: "1个质子 · 2个中子", typeDesc: "⚠️ 放射性同位素", particles: [{ type: 'proton', x: 50, y: 35 }, { type: 'neutron', x: 30, y: 65 }, { type: 'neutron', x: 70, y: 65 }] },
+        knowledge: { symbol: "📚", name: "同位素定义", desc: "核心知识点", typeDesc: "质子数相同、中子数不同的原子互称同位素", particles: [] }
+    };
+    
+    const assemblyZone = document.getElementById('assemblyZone_step1');
+    const nucleusVisual = document.getElementById('nucleusVisual');
+    const cardCollectionArea = document.getElementById('cardCollectionArea');
+    const knowledgeBtnContainer = document.getElementById('knowledgeBtnContainer_step1');
+    
+    function drawNucleus(p, n) {
+        nucleusVisual.innerHTML = '';
+        if (p === 0 && n === 0) { nucleusVisual.innerHTML = '<div style="color: #6c8b9e; text-align: center; line-height: 160px;">拖拽粒子到这里</div>'; return; }
+        const total = p + n;
+        const cx = 80, cy = 80;
+        let positions = [];
+        if (total === 1) positions.push({ x: cx, y: cy });
+        else if (total === 2) { positions.push({ x: cx - 26, y: cy }); positions.push({ x: cx + 26, y: cy }); }
+        else if (total === 3) { positions.push({ x: cx, y: cy - 26 }); positions.push({ x: cx - 22, y: cy + 18 }); positions.push({ x: cx + 22, y: cy + 18 }); }
+        else { for (let i = 0; i < total; i++) { let a = (i * 2 * Math.PI / total) - Math.PI/2; positions.push({ x: cx + 32 * Math.cos(a), y: cy + 32 * Math.sin(a) }); } }
+        for (let i = 0; i < p; i++) { let d = document.createElement('div'); d.className = 'nucleon'; d.style.background = 'radial-gradient(circle at 35% 35%, #ff6666, #aa2222)'; d.style.left = positions[i].x + 'px'; d.style.top = positions[i].y + 'px'; d.innerText = 'P'; nucleusVisual.appendChild(d); }
+        for (let i = 0; i < n; i++) { let d = document.createElement('div'); d.className = 'nucleon'; d.style.background = 'radial-gradient(circle at 35% 35%, #66aaff, #2255aa)'; d.style.left = positions[p + i].x + 'px'; d.style.top = positions[p + i].y + 'px'; d.innerText = 'N'; nucleusVisual.appendChild(d); }
+    }
+    
+    function showTip(msg, isErr) {
+        let t = document.createElement('div');
+        t.style.cssText = `position:fixed;bottom:40px;left:50%;transform:translateX(-50%);background:${isErr?'#cc6644':'#ffaa44'};color:#1a3a4a;padding:12px 28px;border-radius:50px;font-size:1rem;z-index:2000;animation:cardPop 0.3s;font-weight:bold;`;
+        t.innerText = msg;
+        document.body.appendChild(t);
+        setTimeout(() => t.remove(), 2000);
+    }
+    
+    function showPhysicalCard(cardId) {
+        let data = cardData[cardId];
+        let card = document.createElement('div');
+        card.className = 'physical-card';
+        if (cardId === 'knowledge') {
+            card.innerHTML = `<div class="card-name" style="font-size:2rem;margin:10px 0;">${data.name}</div><div class="card-desc" style="font-size:1.3rem;">${data.desc}</div><div style="font-size:1.2rem;padding:12px;background:#f0e0b0;border-radius:12px;">${data.typeDesc}</div><div style="margin-top:20px;">✨ 点击收集 ✨</div>`;
+        } else {
+            card.innerHTML = `<div class="card-symbol">${data.symbol}</div><div class="card-name">${data.name}</div><div class="card-nucleus" id="cardNucleus_${cardId}"></div><div class="card-desc">${data.desc}</div><div style="margin-top:12px;">✨ 点击收集 ✨</div>`;
+            setTimeout(() => {
+                let c = document.getElementById(`cardNucleus_${cardId}`);
+                if (c) {
+                    c.style.width='120px'; c.style.height='120px'; c.style.position='relative'; c.style.background='#1a3a4a'; c.style.borderRadius='50%';
+                    data.particles.forEach(p => {
+                        let d = document.createElement('div');
+                        d.style.position='absolute'; d.style.width='34px'; d.style.height='34px'; d.style.borderRadius='50%'; d.style.display='flex'; d.style.alignItems='center'; d.style.justifyContent='center';
+                        d.style.left=(p.x-17)+'px'; d.style.top=(p.y-17)+'px';
+                        d.style.background = p.type === 'proton' ? 'radial-gradient(circle at 35% 35%, #ff6666, #aa2222)' : 'radial-gradient(circle at 35% 35%, #66aaff, #2255aa)';
+                        d.innerText = p.type === 'proton' ? 'P' : 'N';
+                        c.appendChild(d);
+                    });
+                }
+            }, 10);
+        }
+        card.style.left = (window.innerWidth - 320)/2 + 'px';
+        card.style.top = '30%';
+        document.body.appendChild(card);
+        card.onclick = () => { card.classList.add('collecting'); setTimeout(() => { card.remove(); addToCollection(cardId); }, 300); };
+    }
+    
+    function addToCollection(cardId) {
+        if (collectedCards[cardId]) return;
+        collectedCards[cardId] = true;
+        if (window.updateCardCollection) window.updateCardCollection(cardId);
+        let data = cardData[cardId];
+        let mini = document.createElement('div');
+        mini.className = 'mini-card';
+        mini.innerHTML = `<div class="mini-symbol">${data.symbol}</div><div class="mini-name">${data.name.split(' ')[0]}</div>`;
+        mini.onclick = () => showCardPreview(cardId);
+        if (cardCollectionArea.innerHTML.includes('暂无卡牌')) cardCollectionArea.innerHTML = '';
+        cardCollectionArea.appendChild(mini);
+        showTip(`📦 ${data.name} 已收入卡册！`);
+        if (collectedCards.protium && collectedCards.deuterium && collectedCards.tritium && !collectedCards.knowledge) showKnowledgeButton();
+    }
+    
+    function showCardPreview(cardId) {
+        let data = cardData[cardId];
+        let ov = document.createElement('div');
+        ov.className = 'preview-overlay';
+        if (cardId === 'knowledge') {
+            ov.innerHTML = `<div style="background:linear-gradient(145deg,#fff8e7,#f5e6c8);border-radius:28px;padding:35px;border:3px solid #d4af37;max-width:500px;text-align:center;"><div style="font-size:2rem;font-weight:bold;color:#8b5a2b;">${data.name}</div><div style="font-size:1.4rem;margin:20px 0;">${data.desc}</div><div style="font-size:1.1rem;background:#f0e0b0;border-radius:12px;padding:10px;">${data.typeDesc}</div><button class="close-preview" style="margin-top:20px;background:#d4af37;border:none;padding:8px 30px;border-radius:40px;cursor:pointer;">关闭</button></div>`;
+        } else {
+            ov.innerHTML = `<div class="preview-card"><div class="preview-symbol">${data.symbol}</div><div class="preview-name">${data.name}</div><div class="preview-nucleus" id="previewNucleus"></div><div class="preview-desc">${data.desc}</div><button class="close-preview">关闭</button></div>`;
+            setTimeout(() => {
+                let c = document.getElementById('previewNucleus');
+                if (c) {
+                    c.style.width='130px'; c.style.height='130px'; c.style.background='#1a3a4a'; c.style.borderRadius='50%'; c.style.position='relative';
+                    data.particles.forEach(p => {
+                        let d = document.createElement('div');
+                        d.style.position='absolute'; d.style.width='38px'; d.style.height='38px'; d.style.borderRadius='50%'; d.style.display='flex'; d.style.alignItems='center'; d.style.justifyContent='center';
+                        d.style.left=(p.x-19)+'px'; d.style.top=(p.y-19)+'px';
+                        d.style.background = p.type === 'proton' ? 'radial-gradient(circle at 35% 35%, #ff6666, #aa2222)' : 'radial-gradient(circle at 35% 35%, #66aaff, #2255aa)';
+                        d.innerText = p.type === 'proton' ? 'P' : 'N';
+                        c.appendChild(d);
+                    });
+                }
+            }, 10);
+        }
+        document.body.appendChild(ov);
+        ov.querySelector('.close-preview').onclick = () => ov.remove();
+        ov.onclick = (e) => { if (e.target === ov) ov
