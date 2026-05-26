@@ -273,6 +273,22 @@
         .sub-nav-dot.done { background: #4caf50; }
         .sub-nav-info { color: #8acbff; font-size: 1.6rem; min-width: 40px; text-align: center; }
 
+        /* 核素符号排版（全局） */
+        .nuclide { display: inline-grid; grid-template-columns: auto auto; grid-template-rows: auto auto; vertical-align: middle; margin: 0 3px; align-items: center; }
+        .nuclide .n-mass { grid-column: 1; grid-row: 1; font-size: 1.6rem; text-align: right; padding-right: 2px; color: #eef5ff; }
+        .nuclide .n-atomic { grid-column: 1; grid-row: 2; font-size: 1.6rem; text-align: right; padding-right: 2px; color: #eef5ff; }
+        .nuclide .n-symbol { grid-column: 2; grid-row: 1 / 3; align-self: center; font-size: 1.6rem; color: #eef5ff; font-weight: 500; }
+        /* 卡牌内核素符号继承卡牌文字颜色 */
+        .physical-card .nuclide .n-mass,
+        .physical-card .nuclide .n-atomic,
+        .physical-card .nuclide .n-symbol,
+        .preview-card .nuclide .n-mass,
+        .preview-card .nuclide .n-atomic,
+        .preview-card .nuclide .n-symbol,
+        .album-card .nuclide .n-mass,
+        .album-card .nuclide .n-atomic,
+        .album-card .nuclide .n-symbol { color: #1a4a5e; }
+
         /* 占位卡片样式 - 轻量简洁 */
         .placeholder-lab {
             background: #071e2d60;
@@ -756,21 +772,24 @@
     
     // 卡牌数据（包含原子核粒子排列坐标）
     const cardData = {
-        protium: { 
-            symbol: "¹₁H", name: "氕 (Protium)", 
-            desc: "1个质子 · 0个中子", 
+        protium: {
+            symbol: "¹₁H", nucleusHtml: '<span class="nuclide"><span class="n-mass">1</span><span class="n-symbol">H</span><span class="n-atomic">1</span></span>',
+            name: "氕 (Protium)",
+            desc: "1个质子 · 0个中子",
             typeDesc: "最常见的氢同位素，原子核只有1个质子",
             particles: [{ type: 'proton', x: 50, y: 50 }]
         },
-        deuterium: { 
-            symbol: "²₁H", name: "氘 (Deuterium)", 
-            desc: "1个质子 · 1个中子", 
+        deuterium: {
+            symbol: "²₁H", nucleusHtml: '<span class="nuclide"><span class="n-mass">2</span><span class="n-symbol">H</span><span class="n-atomic">1</span></span>',
+            name: "氘 (Deuterium)",
+            desc: "1个质子 · 1个中子",
             typeDesc: "又称重氢，可用于核聚变研究",
             particles: [{ type: 'proton', x: 35, y: 50 }, { type: 'neutron', x: 65, y: 50 }]
         },
-        tritium: { 
-            symbol: "³₁H", name: "氚 (Tritium)", 
-            desc: "1个质子 · 2个中子", 
+        tritium: {
+            symbol: "³₁H", nucleusHtml: '<span class="nuclide"><span class="n-mass">3</span><span class="n-symbol">H</span><span class="n-atomic">1</span></span>',
+            name: "氚 (Tritium)",
+            desc: "1个质子 · 2个中子",
             typeDesc: "⚠️ 放射性同位素，半衰期12.3年",
             particles: [{ type: 'proton', x: 50, y: 35 }, { type: 'neutron', x: 30, y: 65 }, { type: 'neutron', x: 70, y: 65 }]
         },
@@ -907,7 +926,7 @@ function showPhysicalCard(cardId) {
     } else {
         // 氕、氘、氚卡牌：保持原样，有原子核图形
         card.innerHTML = `
-            <div class="card-symbol">${data.symbol}</div>
+            <div class="card-symbol">${data.nucleusHtml}</div>
             <div class="card-name">${data.name}</div>
             <div class="card-nucleus" id="cardNucleus_${cardId}" style="width: 120px; height: 120px; margin: 12px auto; position: relative; background: #1a3a4a; border-radius: 50%;"></div>
             <div class="card-desc">${data.desc}</div>
@@ -1009,7 +1028,7 @@ function showCardPreview(cardId) {
         // 氕、氘、氚卡牌：使用原来的样式
         overlay.innerHTML = `
             <div class="preview-card">
-                <div class="preview-symbol">${data.symbol}</div>
+                <div class="preview-symbol">${data.nucleusHtml}</div>
                 <div class="preview-name">${data.name}</div>
                 <div class="preview-nucleus" id="previewNucleus" style="position: relative; margin: 18px auto;"></div>
                 <div class="preview-desc">${data.desc}</div>
@@ -1460,11 +1479,7 @@ function showCardPreview(cardId) {
         .eq-input.correct { border-color: #4caf50; background: #0a2a10; color: #8fdf8f; }
         .eq-input.wrong { border-color: #f44336; animation: shake 0.4s ease; }
 
-        /* 核素符号排版 */
-        .nuclide { display: inline-grid; grid-template-columns: auto auto; grid-template-rows: auto auto; vertical-align: middle; margin: 0 3px; align-items: center; }
-        .nuclide .n-mass { grid-column: 1; grid-row: 1; font-size: 1.6rem; text-align: right; padding-right: 2px; color: #eef5ff; }
-        .nuclide .n-atomic { grid-column: 1; grid-row: 2; font-size: 1.6rem; text-align: right; padding-right: 2px; color: #eef5ff; }
-        .nuclide .n-symbol { grid-column: 2; grid-row: 1 / 3; align-self: center; font-size: 1.6rem; color: #eef5ff; font-weight: 500; }
+        /* 核素符号填空（Step 2专用） */
         .nuclide-blank .n-mass, .nuclide-blank .n-atomic, .nuclide-blank .n-symbol { background: #020a10; border: 2px solid #2d6a85; color: #0ef; border-radius: 6px; text-align: center; font-family: 'Courier New', monospace; padding: 2px 4px; transition: border-color 0.2s; }
         .nuclide-blank .n-mass:focus, .nuclide-blank .n-atomic:focus, .nuclide-blank .n-symbol:focus { outline: none; border-color: #0ef; box-shadow: 0 0 8px rgba(0,238,255,0.3); }
         .nuclide-blank .n-mass.correct, .nuclide-blank .n-atomic.correct, .nuclide-blank .n-symbol.correct { border-color: #4caf50; background: #0a2a10; color: #8fdf8f; }
@@ -4131,9 +4146,9 @@ if (zId === 'hospital' || zId === 'farm') { tip.style.width = '600px'; tip.style
         
         // 卡牌符号
         const cardSymbols = {
-            protium: '¹₁H',
-            deuterium: '²₁H',
-            tritium: '³₁H',
+            protium: '<span class="nuclide"><span class="n-mass">1</span><span class="n-symbol">H</span><span class="n-atomic">1</span></span>',
+            deuterium: '<span class="nuclide"><span class="n-mass">2</span><span class="n-symbol">H</span><span class="n-atomic">1</span></span>',
+            tritium: '<span class="nuclide"><span class="n-mass">3</span><span class="n-symbol">H</span><span class="n-atomic">1</span></span>',
             knowledge: '📚',
             reaction1: '⚛️',
             positron: 'e⁺',
