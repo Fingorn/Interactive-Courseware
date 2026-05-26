@@ -257,6 +257,8 @@
             background: rgba(10,15,26,0.85); border-radius: 20px;
         }
         #step2Exp .sub-nav-bar { right: 15%; top: -36px; }
+        #step2Exp .sub-nav-btn { font-size: 1.6rem; }
+        #step2Exp .sub-nav-info { font-size: 1.6rem; }
         .sub-nav-btn {
             background: #0f2535; border: 1px solid #2d6a85; color: #8acbff;
             padding: 6px 18px; border-radius: 20px; cursor: pointer;
@@ -1430,8 +1432,8 @@ function showCardPreview(cardId) {
         .exp2-layout { display: flex; gap: 20px; flex-wrap: wrap; }
         .exp2-left { flex: 1.6; min-width: 340px; background: #071a28aa; border-radius: 1.2rem; padding: 18px; border: 1px solid #2d6a85; }
         .exp2-right { flex: 0.45; min-width: 160px; background: #0a1620dd; border-radius: 1.2rem; padding: 14px; border: 1px solid #3c6a80; max-height: 550px; overflow-y: auto; }
-        .exp2-right h5 { color: #5fe4ff; margin-bottom: 10px; font-size: 1rem; border-bottom: 1px solid #2e7c94; padding-bottom: 6px; }
-        .log-entry { padding: 10px 14px; margin: 6px 0; background: #0d2435; border-radius: 8px; font-size: 0.9rem; color: #b4d0ec; border-left: 3px solid #2c8faa; animation: fadeContent 0.3s ease; }
+        .exp2-right h5 { color: #5fe4ff; margin-bottom: 10px; font-size: 1.6rem; border-bottom: 1px solid #2e7c94; padding-bottom: 6px; }
+        .log-entry { padding: 10px 14px; margin: 6px 0; background: #0d2435; border-radius: 8px; font-size: 1.6rem; color: #b4d0ec; border-left: 3px solid #2c8faa; animation: fadeContent 0.3s ease; }
         .log-entry.highlight { border-left-color: #ffaa44; background: #1a2a1a; color: #ffe0a0; }
 
         .apparatus-zone { display: flex; align-items: center; justify-content: space-around; gap: 20px; padding: 28px 18px; margin: 12px 0; background: #0a1a28; border-radius: 1.2rem; min-height: 320px; flex-wrap: wrap; }
@@ -1440,11 +1442,11 @@ function showCardPreview(cardId) {
         .apparatus-item.active { border-color: #0ef; box-shadow: 0 0 25px rgba(0,238,255,0.5); background: #0d2e40; }
         .apparatus-item.removed { opacity: 0.35; border-color: #555; filter: grayscale(0.6); }
         .apparatus-item .app-icon { font-size: 6rem; display: block; }
-        .apparatus-item .app-label { font-size: 1.1rem; color: #8acbff; margin-top: 6px; font-weight: 500; }
+        .apparatus-item .app-label { font-size: 1.6rem; color: #8acbff; margin-top: 6px; font-weight: 500; }
 
         .geiger-display { background: #020a10; border: 2px solid #2d6a85; border-radius: 1.2rem; padding: 24px 28px; text-align: center; margin: 12px 0; }
         .geiger-display .cpm-value { font-size: 5rem; font-weight: bold; color: #0ef; font-family: 'Courier New', monospace; text-shadow: 0 0 15px rgba(0,238,255,0.7); }
-        .geiger-display .cpm-label { font-size: 1rem; color: #8acbff; }
+        .geiger-display .cpm-label { font-size: 1.6rem; color: #8acbff; }
 
         .curve-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); z-index: 2000; display: flex; justify-content: center; align-items: center; }
         .curve-container { background: #0f1a25; border-radius: 1.5rem; padding: 25px; border: 2px solid #2c9bb0; max-width: 600px; width: 90%; }
@@ -1454,27 +1456,27 @@ function showCardPreview(cardId) {
 
         .derive-section { background: #0b1a28; border-radius: 1rem; padding: 28px; margin: 20px 0; border: 1px solid #2d5a70; display: none; }
         .derive-section.visible { display: flex; gap: 24px; flex-wrap: wrap; animation: fadeContent 0.4s ease; }
-        .derive-section h5 { color: #ffaa44; margin-bottom: 10px; font-size: 1.15rem; }
-        .eq-input { background: #020a10; border: 2px solid #2d6a85; color: #0ef; font-size: 1.1rem; width: 70px; text-align: center; padding: 6px 8px; border-radius: 8px; font-family: 'Courier New', monospace; margin: 0 4px; transition: border-color 0.2s; }
+        .derive-section h5 { color: #ffaa44; margin-bottom: 10px; font-size: 1.6rem; }
+        .eq-input { background: #020a10; border: 2px solid #2d6a85; color: #0ef; font-size: 1.6rem; width: 70px; text-align: center; padding: 6px 8px; border-radius: 8px; font-family: 'Courier New', monospace; margin: 0 4px; transition: border-color 0.2s; }
         .eq-input:focus { outline: none; border-color: #0ef; box-shadow: 0 0 8px rgba(0,238,255,0.3); }
         .eq-input.correct { border-color: #4caf50; background: #0a2a10; color: #8fdf8f; }
         .eq-input.wrong { border-color: #f44336; animation: shake 0.4s ease; }
 
         /* 核素符号排版 */
         .nuclide { display: inline-grid; grid-template-columns: auto auto; grid-template-rows: auto auto; vertical-align: middle; margin: 0 3px; align-items: center; }
-        .nuclide .n-mass { grid-column: 1; grid-row: 1; font-size: 0.7em; text-align: right; padding-right: 2px; color: #eef5ff; }
-        .nuclide .n-atomic { grid-column: 1; grid-row: 2; font-size: 0.7em; text-align: right; padding-right: 2px; color: #eef5ff; }
-        .nuclide .n-symbol { grid-column: 2; grid-row: 1 / 3; align-self: center; font-size: 1em; color: #eef5ff; font-weight: 500; }
+        .nuclide .n-mass { grid-column: 1; grid-row: 1; font-size: 1.6rem; text-align: right; padding-right: 2px; color: #eef5ff; }
+        .nuclide .n-atomic { grid-column: 1; grid-row: 2; font-size: 1.6rem; text-align: right; padding-right: 2px; color: #eef5ff; }
+        .nuclide .n-symbol { grid-column: 2; grid-row: 1 / 3; align-self: center; font-size: 1.6rem; color: #eef5ff; font-weight: 500; }
         .nuclide-blank .n-mass, .nuclide-blank .n-atomic, .nuclide-blank .n-symbol { background: #020a10; border: 2px solid #2d6a85; color: #0ef; border-radius: 6px; text-align: center; font-family: 'Courier New', monospace; padding: 2px 4px; transition: border-color 0.2s; }
         .nuclide-blank .n-mass:focus, .nuclide-blank .n-atomic:focus, .nuclide-blank .n-symbol:focus { outline: none; border-color: #0ef; box-shadow: 0 0 8px rgba(0,238,255,0.3); }
         .nuclide-blank .n-mass.correct, .nuclide-blank .n-atomic.correct, .nuclide-blank .n-symbol.correct { border-color: #4caf50; background: #0a2a10; color: #8fdf8f; }
         .nuclide-blank .n-mass.wrong, .nuclide-blank .n-atomic.wrong, .nuclide-blank .n-symbol.wrong { border-color: #f44336; animation: shake 0.4s ease; }
-        .nuclide-blank .n-mass { width: 36px; font-size: 0.65em; }
-        .nuclide-blank .n-atomic { width: 36px; font-size: 0.65em; }
-        .nuclide-blank .n-symbol { width: 44px; font-size: 0.8em; }
+        .nuclide-blank .n-mass { width: 36px; font-size: 1.6rem; }
+        .nuclide-blank .n-atomic { width: 36px; font-size: 1.6rem; }
+        .nuclide-blank .n-symbol { width: 44px; font-size: 1.6rem; }
 
         /* 推导2选择题 */
-        .choice-btn { display: block; width: 100%; background: #0d2e40; border: 2px solid #2d6a85; color: #eef5ff; padding: 10px 16px; margin: 6px 0; border-radius: 10px; cursor: pointer; text-align: left; font-size: 0.9rem; transition: all 0.2s; }
+        .choice-btn { display: block; width: 100%; background: #0d2e40; border: 2px solid #2d6a85; color: #eef5ff; padding: 10px 16px; margin: 6px 0; border-radius: 10px; cursor: pointer; text-align: left; font-size: 1.6rem; transition: all 0.2s; }
         .choice-btn:hover { border-color: #0ef; background: #0f3d50; }
         .choice-btn.correct { border-color: #4caf50; background: #0a2a10; color: #8fdf8f; }
         .choice-btn.wrong { border-color: #f44336; animation: shake 0.4s ease; }
@@ -1486,19 +1488,19 @@ function showCardPreview(cardId) {
         .verify-btn:disabled { background: #3a5a60; cursor: not-allowed; opacity: 0.6; }
 
         .magnetic-zone { background: #050d15; border: 2px solid #2a5570; border-radius: 1rem; padding: 15px; text-align: center; margin: 10px 0; }
-        .magnetic-zone .b-field { color: #ffaa44; font-size: 0.9rem; letter-spacing: 3px; }
+        .magnetic-zone .b-field { color: #ffaa44; font-size: 1.6rem; letter-spacing: 3px; }
         .track-canvas { max-width: 100%; height: auto; display: block; margin: 10px auto; }
 
-        .exp-btn { background: #1d7e8c; border: none; color: white; padding: 10px 24px; border-radius: 30px; cursor: pointer; font-weight: bold; font-size: 0.9rem; transition: all 0.2s; margin: 4px; }
+        .exp-btn { background: #1d7e8c; border: none; color: white; padding: 10px 24px; border-radius: 30px; cursor: pointer; font-weight: bold; font-size: 1.6rem; transition: all 0.2s; margin: 4px; }
         .exp-btn:hover { background: #0fa5b5; box-shadow: 0 0 12px rgba(0,238,255,0.3); }
         .exp-btn:disabled { background: #3a5a60; cursor: not-allowed; opacity: 0.5; }
         .exp-btn.danger { background: #8b3a3a; }
         .exp-btn.danger:hover { background: #aa4444; }
 
-        .card-rank.rare { background: #7b4fbf; color: white; display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.7rem; margin-bottom: 10px; }
+        .card-rank.rare { background: #7b4fbf; color: white; display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 1.6rem; margin-bottom: 10px; }
 
         .summary-box { background: linear-gradient(135deg, #0a1a2a, #0f2535); border: 2px solid #d4af37; border-radius: 1.2rem; padding: 22px; text-align: center; margin: 15px 0; }
-        .summary-box .eq-line { font-size: 1.3rem; color: #ffe0a0; margin: 12px 0; }
+        .summary-box .eq-line { font-size: 1.6rem; color: #ffe0a0; margin: 12px 0; }
     </style>
 
     <div class="flip-archive" id="archiveView">
@@ -1529,7 +1531,7 @@ function showCardPreview(cardId) {
                                  title="点击查看家族传承的α放射源"
                                  onmouseover="this.style.transform='scale(1.05)';this.style.boxShadow='0 0 20px rgba(200,150,50,0.6)';"
                                  onmouseout="this.style.transform='scale(1)';this.style.boxShadow='none';">
-                            <div style="font-size:0.75rem; color:#c8a060; margin-top:4px;">👆 传承的α放射源</div>
+                            <div style="font-size: 1.6rem; color:#c8a060; margin-top:4px;">👆 传承的α放射源</div>
                         </div>
                         <p><span class="highlight-red">伊蕾娜</span>与<span class="highlight-red">弗雷德里克·约里奥-居里</span>。<br>
                         从居里夫人手中继承了这座<span class="handwrite-note">"活着的实验室"</span>——全世界放射性最强的地方。</p>
@@ -1549,7 +1551,7 @@ function showCardPreview(cardId) {
 
                         <p>不可能。除非……</p>
 
-                        <p style="font-size: 1.2rem; font-weight: bold; color: #8b0000; text-align: center; margin: 15px 0;">
+                        <p style="font-size: 1.6rem; font-weight: bold; color: #8b0000; text-align: center; margin: 15px 0;">
                             <span class="handwrite-note" style="background: #f0d8a0;">铝变成了另一种东西。</span>
                         </p>
                     </div>
@@ -1569,8 +1571,8 @@ function showCardPreview(cardId) {
     <!-- ===== 实验交互视图 ===== -->
     <div id="experimentView" style="color: white;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 15px;">
-            <h4 style="font-size:1.5rem; margin:0;">🧪 重现 · α粒子轰击铝箔实验</h4>
-            <button id="backToArchiveBtn" style="background:#3a2a1a; border:1px solid #8b5a2b; color:#e8c88a; padding:6px 16px; border-radius:20px; cursor:pointer; font-size:0.8rem;">📁 返回档案</button>
+            <h4 style="font-size: 1.6rem; margin:0;">🧪 重现 · α粒子轰击铝箔实验</h4>
+            <button id="backToArchiveBtn" style="background:#3a2a1a; border:1px solid #8b5a2b; color:#e8c88a; padding:6px 16px; border-radius:20px; cursor:pointer; font-size: 1.6rem;">📁 返回档案</button>
         </div>
 
         <div class="exp2-layout">
@@ -1604,10 +1606,10 @@ function showCardPreview(cardId) {
                     <div style="flex-shrink:0;">
                         <canvas id="realtimeCurve" width="408" height="216" style="display:block; border-radius:8px; background:#020a10; border:1px solid #1a3a4a;"></canvas>
                     </div>
-                    <div id="realtimeNote" style="flex-shrink:0; max-width:280px; color:#ffaa44; font-size:1.15rem; line-height:1.7; display:none;"></div>
+                    <div id="realtimeNote" style="flex-shrink:0; max-width:280px; color:#ffaa44; font-size: 1.6rem; line-height:1.7; display:none;"></div>
                 </div>
-                <div style="text-align:center; font-size:0.8rem; color:#8acbff;" id="expHint">点击"开启α源"开始实验</div>
-                <div id="expTipArea" style="background:#0d2435; border-radius:0.8rem; padding:10px 14px; margin:8px 0; font-size:0.85rem; color:#b4d0ec; min-height:36px;"></div>
+                <div style="text-align:center; font-size: 1.6rem; color:#8acbff;" id="expHint">点击"开启α源"开始实验</div>
+                <div id="expTipArea" style="background:#0d2435; border-radius:0.8rem; padding:10px 14px; margin:8px 0; font-size: 1.6rem; color:#b4d0ec; min-height:36px;"></div>
             </div>
 
             <div class="exp2-right" id="expLog">
@@ -1621,7 +1623,7 @@ function showCardPreview(cardId) {
         <!-- 推导区（实验3完成后出现） -->
         <div id="deriveZone" style="display:none; margin-top:20px;">
             <div style="background:#0b1a20; border:1px solid #2c8faa; border-radius:1rem; padding:16px 20px; margin-bottom:16px; text-align:center;">
-                <div style="font-size:1.5rem; color:#b4d0ec; line-height:1.7; margin-bottom:12px; padding:0 100px;">
+                <div style="font-size: 1.6rem; color:#b4d0ec; line-height:1.7; margin-bottom:12px; padding:0 100px;">
                     <strong>📖 已知事实：</strong>科学家在实验2后，将石蜡板放在探测器前，发现计数进一步增加。石蜡含大量氢原子，证明有穿透力极强且不带电的粒子从铝箔中飞出——这就是<strong style="color:#0ef;">中子</strong>。测量确认：每次反应释放<strong style="color:#ffaa44;">1个中子</strong>。
                 </div>
                 <img src="wax.png" style="max-height:270px; border-radius:8px;">
@@ -1630,8 +1632,8 @@ function showCardPreview(cardId) {
             <div class="derive-section visible" id="derive1">
                 <div style="flex:1.5; min-width:380px;">
                     <h5>📝 推导1：轰击阶段的核反应方程</h5>
-                    <p style="margin-bottom:10px; font-size:0.9rem;">根据质量数和电荷数守恒，完成方程（填入新核的质量数、质子数和元素符号）：</p>
-                    <div style="display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; font-size:1.5rem; margin:20px 0;">
+                    <p style="margin-bottom:10px; font-size: 1.6rem;">根据质量数和电荷数守恒，完成方程（填入新核的质量数、质子数和元素符号）：</p>
+                    <div style="display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; font-size: 1.6rem; margin:20px 0;">
                         <span class="nuclide"><span class="n-mass">4</span><span class="n-symbol">He</span><span class="n-atomic">2</span></span>
                         <span style="color:#eef5ff;">+</span>
                         <span class="nuclide"><span class="n-mass">27</span><span class="n-symbol">Al</span><span class="n-atomic">13</span></span>
@@ -1645,26 +1647,26 @@ function showCardPreview(cardId) {
                         <span class="nuclide"><span class="n-mass">1</span><span class="n-symbol">n</span><span class="n-atomic">0</span></span>
                     </div>
                     <div style="text-align:center;">
-                        <button class="verify-btn" id="verifyDerive1" style="font-size:1rem; padding:10px 28px;">✅ 验证</button>
-                        <span id="derive1Feedback" style="margin-left:12px; font-size:0.9rem;"></span>
+                        <button class="verify-btn" id="verifyDerive1" style="font-size: 1.6rem; padding:10px 28px;">✅ 验证</button>
+                        <span id="derive1Feedback" style="margin-left:12px; font-size: 1.6rem;"></span>
                     </div>
                 </div>
                 <div style="flex:1; min-width:260px; background:#050d15; border-radius:0.8rem; padding:12px; text-align:center;">
-                    <div style="font-size:0.8rem; color:#8acbff; margin-bottom:6px;">📈 参考：实验2曲线（α+铝箔）</div>
+                    <div style="font-size: 1.6rem; color:#8acbff; margin-bottom:6px;">📈 参考：实验2曲线（α+铝箔）</div>
                     <canvas id="derive1CurveCanvas" width="360" height="210" style="max-width:100%; height:auto; background:#020a10; border-radius:6px;"></canvas>
-                    <div style="font-size:0.7rem; color:#6c8b9e; margin-top:4px;">尖峰表明核反应产生了新辐射</div>
+                    <div style="font-size: 1.6rem; color:#6c8b9e; margin-top:4px;">尖峰表明核反应产生了新辐射</div>
                 </div>
             </div>
 
             <div class="derive-section" id="derive2">
                 <div style="flex:1.5; min-width:380px;">
                     <h5>🧲 推导2：关闭α源后出现的未知粒子</h5>
-                    <p style="margin-bottom:8px; font-size:0.85rem;">探测器中出现粒子轨迹。施加磁场后：</p>
+                    <p style="margin-bottom:8px; font-size: 1.6rem;">探测器中出现粒子轨迹。施加磁场后：</p>
                     <div class="magnetic-zone">
                         <canvas class="track-canvas" id="trackCanvas" width="420" height="280"></canvas>
-                        <div style="font-size:0.85rem; color:#8acbff; margin-top:6px;">轨迹向<span style="color:#ffaa44;">左侧</span>偏转 → 粒子带<span style="color:#ffaa44;">正电</span></div>
+                        <div style="font-size: 1.6rem; color:#8acbff; margin-top:6px;">轨迹向<span style="color:#ffaa44;">左侧</span>偏转 → 粒子带<span style="color:#ffaa44;">正电</span></div>
                     </div>
-                    <p style="font-size:0.9rem; margin-top:12px;">
+                    <p style="font-size: 1.6rem; margin-top:12px;">
                         已知磁场 <strong style="color:#ffaa44;">B = 0.80 T</strong>（垂直纸面向内），粒子初速度 <strong style="color:#ffaa44;">v₀ = 2.0×10⁷ m/s</strong>，测量轨迹曲率半径 <strong style="color:#ffaa44;">r ≈ 2.8 cm</strong>。<br>请根据 Lorentz 力与向心力关系，判断该粒子的荷质比 |q/m|：
                     </p>
                     <div class="choice-group" id="derive2Choices">
@@ -1673,22 +1675,22 @@ function showCardPreview(cardId) {
                         <button class="choice-btn" data-choice="c">C. 与α粒子相同 (~4.82×10⁷ C/kg)</button>
                         <button class="choice-btn" data-choice="d">D. 无法确定</button>
                     </div>
-                    <div id="derive2Feedback" style="margin-top:10px; font-size:0.9rem;"></div>
+                    <div id="derive2Feedback" style="margin-top:10px; font-size: 1.6rem;"></div>
                 </div>
                 <div style="flex:1; min-width:260px; background:#050d15; border-radius:0.8rem; padding:12px; text-align:center;">
-                    <div style="font-size:0.8rem; color:#8acbff; margin-bottom:6px;">📈 参考：实验3曲线（移开α源后）</div>
+                    <div style="font-size: 1.6rem; color:#8acbff; margin-bottom:6px;">📈 参考：实验3曲线（移开α源后）</div>
                     <canvas id="derive2CurveCanvas" width="360" height="210" style="max-width:100%; height:auto; background:#020a10; border-radius:6px;"></canvas>
-                    <div style="font-size:0.7rem; color:#6c8b9e; margin-top:4px;">指数衰减 → 具有固定半衰期</div>
+                    <div style="font-size: 1.6rem; color:#6c8b9e; margin-top:4px;">指数衰减 → 具有固定半衰期</div>
                 </div>
             </div>
 
             <div class="derive-section" id="derive3">
                 <div style="flex:1.5; min-width:380px;">
                     <h5>📝 推导3：新放射性物质的衰变方程</h5>
-                    <p style="margin-bottom:10px; font-size:0.85rem;">
+                    <p style="margin-bottom:10px; font-size: 1.6rem;">
                         新核是磷-30，衰变放出正电子(e⁺)和难以探测的中微子(ν)。完成衰变方程（填入产物核的质量数、质子数和元素符号）：
                     </p>
-                    <div style="display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; font-size:1.5rem; margin:20px 0;">
+                    <div style="display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; font-size: 1.6rem; margin:20px 0;">
                         <span class="nuclide"><span class="n-mass">30</span><span class="n-symbol">P</span><span class="n-atomic">15</span></span>
                         <span style="color:#eef5ff;">→</span>
                         <span class="nuclide nuclide-blank">
@@ -1702,14 +1704,14 @@ function showCardPreview(cardId) {
                         <span class="nuclide"><span class="n-symbol" id="neutrinoSymbol" style="grid-column:2; grid-row:1/3; cursor:pointer; transition:all 0.2s;" title="点击查看中微子卡牌" onmouseover="this.style.color='#ffaa44';this.style.textShadow='0 0 12px rgba(255,170,68,0.8)';" onmouseout="this.style.color='';this.style.textShadow='';">ν</span></span>
                     </div>
                     <div style="text-align:center;">
-                        <button class="verify-btn" id="verifyDerive3" style="font-size:1rem; padding:10px 28px;">✅ 验证</button>
-                        <span id="derive3Feedback" style="margin-left:12px; font-size:0.9rem;"></span>
+                        <button class="verify-btn" id="verifyDerive3" style="font-size: 1.6rem; padding:10px 28px;">✅ 验证</button>
+                        <span id="derive3Feedback" style="margin-left:12px; font-size: 1.6rem;"></span>
                     </div>
                 </div>
                 <div style="flex:1; min-width:260px; background:#050d15; border-radius:0.8rem; padding:12px; text-align:center;">
-                    <div style="font-size:0.8rem; color:#8acbff; margin-bottom:6px;">📈 参考：实验3曲线（衰变）</div>
+                    <div style="font-size: 1.6rem; color:#8acbff; margin-bottom:6px;">📈 参考：实验3曲线（衰变）</div>
                     <canvas id="derive3CurveCanvas" width="360" height="210" style="max-width:100%; height:auto; background:#020a10; border-radius:6px;"></canvas>
-                    <div style="font-size:0.7rem; color:#6c8b9e; margin-top:4px;">磷-30 β⁺衰变为硅-30</div>
+                    <div style="font-size: 1.6rem; color:#6c8b9e; margin-top:4px;">磷-30 β⁺衰变为硅-30</div>
                 </div>
             </div>
         </div>
@@ -1717,7 +1719,7 @@ function showCardPreview(cardId) {
         <!-- 总结区 -->
         <div id="summaryZone" style="display:none; margin-top:20px;">
             <div class="summary-box">
-                <h5 style="color:#d4af37; margin-bottom:14px; font-size:1.2rem;">🏆 完整图景 · 人工放射性的诞生</h5>
+                <h5 style="color:#d4af37; margin-bottom:14px; font-size: 1.6rem;">🏆 完整图景 · 人工放射性的诞生</h5>
                 <div style="display:flex; gap:20px; align-items:flex-start; flex-wrap:wrap;">
                     <div style="flex:1; min-width:280px;">
                         <div class="eq-line" style="display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap;">
@@ -1742,7 +1744,7 @@ function showCardPreview(cardId) {
                         </div>
                     </div>
                 </div>
-                <p style="color:#b4d0ec; margin-top:14px; font-size:0.9rem;">
+                <p style="color:#b4d0ec; margin-top:14px; font-size: 1.6rem;">
                     约里奥-居里夫妇首次用人工方法制造了放射性同位素（磷-30），并观察到它的衰变。<br>
                     这标志着<strong style="color:#d4af37;">人工放射性</strong>的诞生。🏅 1935年诺贝尔化学奖
                 </p>
@@ -1751,9 +1753,9 @@ function showCardPreview(cardId) {
 
         <!-- 卡牌收集区 -->
         <div id="cardCollectionZone_step2" style="margin-top:20px; background:rgba(0,0,0,0.3); border-radius:1rem; padding:16px;">
-            <div style="font-size:0.9rem; margin-bottom:10px; color:#88aaff;">📦 卡牌收集册（本步骤）</div>
+            <div style="font-size: 1.6rem; margin-bottom:10px; color:#88aaff;">📦 卡牌收集册（本步骤）</div>
             <div id="cardCollectionArea_step2" style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center; min-height:60px;">
-                <div style="color:#6c8b9e; font-size:0.8rem;">完成实验和推导后获得卡牌</div>
+                <div style="color:#6c8b9e; font-size: 1.6rem;">完成实验和推导后获得卡牌</div>
             </div>
         </div>
     </div>
@@ -1829,7 +1831,7 @@ function showCardPreview(cardId) {
                         <div class="card-name">${data.name}</div>
                         <div class="card-desc">${data.desc}</div>
                         <div class="card-type">${data.typeDesc}</div>
-                        <div style="margin-top:12px;font-size:0.8rem;color:#b8860b;">✨ 点击收集 ✨</div>
+                        <div style="margin-top:12px;font-size: 1.6rem;color:#b8860b;">✨ 点击收集 ✨</div>
                     </div>`;
             } else {
                 card.innerHTML = `
@@ -1837,7 +1839,7 @@ function showCardPreview(cardId) {
                     <div class="card-name">${data.name}</div>
                     <div class="card-desc">${data.desc}</div>
                     <div class="card-type">${data.typeDesc}</div>
-                    <div style="margin-top:12px;font-size:0.8rem;color:#b8860b;">✨ 点击收集 ✨</div>`;
+                    <div style="margin-top:12px;font-size: 1.6rem;color:#b8860b;">✨ 点击收集 ✨</div>`;
             }
             document.body.appendChild(card);
             card.addEventListener('click', function(e) {
@@ -1875,22 +1877,22 @@ function showCardPreview(cardId) {
                 overlay.innerHTML = `
                     <div style="background-image:url('${bgImg}');background-size:cover;background-position:center;border-radius:28px;padding:35px;border:3px solid #d4af37;box-shadow:0 0 50px rgba(212,175,55,0.5);max-width:450px;text-align:center;">
                         <div style="background:rgba(255,248,231,0.82); border-radius:16px; padding:22px;">
-                            <div style="display:inline-block;padding:3px 15px;background:${data.rank==='legend'?'#d4af37':'#7b4fbf'};color:${data.rank==='legend'?'#1a3a4a':'white'};border-radius:20px;font-size:0.8rem;margin-bottom:15px;">${data.rank==='legend'?'传说卡牌':'稀有卡牌'}</div>
+                            <div style="display:inline-block;padding:3px 15px;background:${data.rank==='legend'?'#d4af37':'#7b4fbf'};color:${data.rank==='legend'?'#1a3a4a':'white'};border-radius:20px;font-size: 1.6rem;margin-bottom:15px;">${data.rank==='legend'?'传说卡牌':'稀有卡牌'}</div>
                             <div style="font-size:3rem;font-weight:bold;color:#1a4a5e;margin-bottom:10px;">${data.symbol}</div>
                             <div style="font-size:1.8rem;font-weight:bold;color:#8b5a2b;margin-bottom:20px;">${data.name}</div>
-                            <div style="font-size:1.2rem;color:#5a4a2a;margin-bottom:12px;">${data.desc}</div>
-                            <div style="font-size:1rem;padding:10px;background:#f0e0b0;border-radius:12px;color:#8b5a2b;">${data.typeDesc}</div>
+                            <div style="font-size: 1.6rem;color:#5a4a2a;margin-bottom:12px;">${data.desc}</div>
+                            <div style="font-size: 1.6rem;padding:10px;background:#f0e0b0;border-radius:12px;color:#8b5a2b;">${data.typeDesc}</div>
                             <button class="close-preview" style="margin-top:20px;background:#d4af37;border:none;padding:8px 30px;border-radius:40px;cursor:pointer;font-weight:bold;">关闭</button>
                         </div>
                     </div>`;
             } else {
                 overlay.innerHTML = `
                     <div style="background:linear-gradient(145deg,#fff8e7,#f5e6c8);border-radius:28px;padding:35px;border:3px solid #d4af37;box-shadow:0 0 50px rgba(212,175,55,0.5);max-width:450px;text-align:center;">
-                        <div style="display:inline-block;padding:3px 15px;background:${data.rank==='legend'?'#d4af37':'#7b4fbf'};color:${data.rank==='legend'?'#1a3a4a':'white'};border-radius:20px;font-size:0.8rem;margin-bottom:15px;">${data.rank==='legend'?'传说卡牌':'稀有卡牌'}</div>
+                        <div style="display:inline-block;padding:3px 15px;background:${data.rank==='legend'?'#d4af37':'#7b4fbf'};color:${data.rank==='legend'?'#1a3a4a':'white'};border-radius:20px;font-size: 1.6rem;margin-bottom:15px;">${data.rank==='legend'?'传说卡牌':'稀有卡牌'}</div>
                         <div style="font-size:3rem;font-weight:bold;color:#1a4a5e;margin-bottom:10px;">${data.symbol}</div>
                         <div style="font-size:1.8rem;font-weight:bold;color:#8b5a2b;margin-bottom:20px;">${data.name}</div>
-                        <div style="font-size:1.2rem;color:#5a4a2a;margin-bottom:12px;">${data.desc}</div>
-                        <div style="font-size:1rem;padding:10px;background:#f0e0b0;border-radius:12px;color:#8b5a2b;">${data.typeDesc}</div>
+                        <div style="font-size: 1.6rem;color:#5a4a2a;margin-bottom:12px;">${data.desc}</div>
+                        <div style="font-size: 1.6rem;padding:10px;background:#f0e0b0;border-radius:12px;color:#8b5a2b;">${data.typeDesc}</div>
                         <button class="close-preview" style="margin-top:20px;background:#d4af37;border:none;padding:8px 30px;border-radius:40px;cursor:pointer;font-weight:bold;">关闭</button>
                     </div>`;
             }
@@ -1901,7 +1903,7 @@ function showCardPreview(cardId) {
 
         function showTip(msg, isError) {
             var tip = document.createElement('div');
-            tip.style.cssText = 'position:fixed;bottom:40px;left:50%;transform:translateX(-50%);background:' + (isError ? '#cc6644' : '#ffaa44') + ';color:#1a3a4a;padding:12px 28px;border-radius:50px;font-size:1rem;z-index:2000;animation:cardPop 0.3s ease-out;font-weight:bold;';
+            tip.style.cssText = 'position:fixed;bottom:40px;left:50%;transform:translateX(-50%);background:' + (isError ? '#cc6644' : '#ffaa44') + ';color:#1a3a4a;padding:12px 28px;border-radius:50px;font-size: 1.6rem;z-index:2000;animation:cardPop 0.3s ease-out;font-weight:bold;';
             tip.innerText = msg;
             document.body.appendChild(tip);
             setTimeout(function() { tip.remove(); }, 2000);
