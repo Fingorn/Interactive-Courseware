@@ -373,7 +373,7 @@
         <button id="cardAlbumBtn" style="
         position: absolute;
         top: 20px;
-        right: 110px;
+        right: 180px;
         background: #d4af37;
         border: none;
         color: #1a3a4a;
@@ -1837,9 +1837,11 @@ function showCardPreview(cardId) {
         function normalizeCardId(id) { return id; }
 
         function showStep2Card(cardId) {
-            if (step2CollectedCards[cardId]) return;
-            step2CollectedCards[cardId] = true;
-            if (window.updateCardCollection) window.updateCardCollection(cardId);
+            var alreadyCollected = step2CollectedCards[cardId];
+            if (!alreadyCollected) {
+                step2CollectedCards[cardId] = true;
+                if (window.updateCardCollection) window.updateCardCollection(cardId);
+            }
             const data = step2CardData[cardId];
             const card = document.createElement('div');
             card.className = 'physical-card';
@@ -1860,7 +1862,7 @@ function showCardPreview(cardId) {
                         <div class="card-name">${data.name}</div>
                         <div class="card-desc">${data.desc}</div>
                         <div class="card-type">${data.typeDesc}</div>
-                        <div style="margin-top:12px;font-size: 1.6rem;color:#b8860b;">✨ 点击收集 ✨</div>
+                        <div style="margin-top:12px;font-size: 1.6rem;color:#b8860b;">${alreadyCollected ? '📋 点击关闭' : '✨ 点击收集 ✨'}</div>
                     </div>`;
             } else {
                 card.innerHTML = `
@@ -1868,13 +1870,16 @@ function showCardPreview(cardId) {
                     <div class="card-name">${data.name}</div>
                     <div class="card-desc">${data.desc}</div>
                     <div class="card-type">${data.typeDesc}</div>
-                    <div style="margin-top:12px;font-size: 1.6rem;color:#b8860b;">✨ 点击收集 ✨</div>`;
+                    <div style="margin-top:12px;font-size: 1.6rem;color:#b8860b;">${alreadyCollected ? '📋 点击关闭' : '✨ 点击收集 ✨'}</div>`;
             }
             document.body.appendChild(card);
             card.addEventListener('click', function(e) {
                 e.stopPropagation();
                 card.classList.add('collecting');
-                setTimeout(function() { card.remove(); addStep2MiniCard(cardId); }, 300);
+                setTimeout(function() {
+                    card.remove();
+                    if (!alreadyCollected) addStep2MiniCard(cardId);
+                }, 300);
             });
         }
 
@@ -2680,9 +2685,7 @@ function showCardPreview(cardId) {
         if (heritageImg) {
             heritageImg.addEventListener('click', function(e) {
                 e.stopPropagation();
-                if (!step2CollectedCards.heritage) {
-                    showStep2Card('heritage');
-                }
+                showStep2Card('heritage');
             });
         }
 
@@ -3921,6 +3924,15 @@ if (zId === 'hospital' || zId === 'farm') { tip.style.width = '600px'; tip.style
                 // 可选：重置流程为第一步
                 switchFlowStep('1');
                 updateNoteForStep('1');
+            });
+        }
+
+        // 返回背景介绍
+        var backBtn = document.getElementById('backToIntroBtn');
+        if (backBtn) {
+            backBtn.addEventListener('click', function() {
+                labPage.classList.remove('active');
+                introPage.classList.add('active');
             });
         }
         
