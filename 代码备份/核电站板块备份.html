@@ -1,0 +1,284 @@
+<!-- ============================================================
+  核电站板块备份 · 从放射性同位素.html 中提取
+  包含：HTML结构 + CSS样式 + JS交互逻辑 + 卡牌系统条目
+  日期：2026-05-26
+  ============================================================ -->
+
+<!-- ====== HTML结构 ====== -->
+<!-- 核电站防护识别（可缩放） -->
+<div class="step4-section" id="nuclearSection">
+    <h5>☢️ 探索 · 核电站的多重屏障</h5>
+    <p style="font-size:0.9rem; color:#b4d0ec; margin-bottom:8px;">点击图中核电站的<b>防护装置</b>，图片支持缩放查看细节。<b>发现后弹出防护卡牌。</b></p>
+    <!-- 缩放工具栏 -->
+    <div style="display:flex; gap:10px; align-items:center; justify-content:center; margin-bottom:10px; flex-wrap:wrap;">
+        <button class="exp-btn" id="nuclearZoomIn" style="font-size:0.85rem; padding:5px 14px;">🔍 放大</button>
+        <button class="exp-btn" id="nuclearZoomOut" style="font-size:0.85rem; padding:5px 14px;">🔎 缩小</button>
+        <button class="exp-btn" id="nuclearZoomReset" style="font-size:0.85rem; padding:5px 14px;">🔄 重置</button>
+        <span id="nuclearZoomLabel" style="color:#8acbff; font-size:0.85rem; min-width:50px;">100%</span>
+    </div>
+    <!-- 可缩放图片容器 -->
+    <div class="zoomable-container" id="nuclearViewport" style="overflow:hidden; width:100%; height:620px; background:#050d14; border-radius:12px; border:1px solid #2d6a85; cursor:grab; position:relative;">
+        <div id="nuclearWrapper" style="transform-origin:0 0; position:relative; display:inline-block;">
+            <img src="核反应堆.png" id="nuclearImg" style="display:block; border-radius:12px;" alt="核电站示意图">
+            <div style="position:absolute; top:0; left:0; width:100%; height:100%;" id="nuclearOverlay">
+                <!-- 热点1: 堆芯 -->
+                <div class="hotspot" id="nucHot1" data-id="nuc1" style="left:39%; top:56%;">
+                    <div class="hotspot-pulse"></div>
+                </div>
+                <!-- 热点2: 压力容器 -->
+                <div class="hotspot" id="nucHot2" data-id="nuc2" style="left:31%; top:50%;">
+                    <div class="hotspot-pulse"></div>
+                </div>
+                <!-- 热点3: 控制棒 -->
+                <div class="hotspot" id="nucHot3" data-id="nuc3" style="left:40%; top:35%;">
+                    <div class="hotspot-pulse"></div>
+                </div>
+                <!-- 热点4: 安全壳 -->
+                <div class="hotspot" id="nucHot4" data-id="nuc4" style="left:26%; top:30%;">
+                    <div class="hotspot-pulse"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div style="text-align:center; margin-top:6px; font-size:0.8rem; color:#6c8b9e;">🔍 滚轮缩放 | 拖拽平移 | 点击防护装置</div>
+</div>
+
+<!-- ====== CSS样式（依赖全局样式） ====== -->
+<style>
+/* 依赖全局 .hotspot, .hotspot-pulse, .rad-badge, .physical-card, .mini-card 样式 */
+.zoomable-container { position: relative; overflow: hidden; }
+.zoomable-container.grabbing { cursor: grabbing !important; }
+</style>
+
+<!-- ====== JS逻辑 ====== -->
+<script>
+// ===== 核电站热点交互 + 缩放 =====
+var nucFound = { nuc1:false, nuc2:false, nuc3:false, nuc4:false };
+var nucMiniCollected = {};
+var nucCardData = {
+    nuc1: { title:'第一道屏障·燃料芯块及包壳', desc:'铀-235吸收中子后发生裂变，释放能量及γ射线、中子射线。<br><br><strong>第一道屏障</strong>：燃料芯块及包壳（燃料棒），将放射性物质封闭在内部。', img:'barrier1.png' },
+    nuc2: { title:'第二道屏障·钢制压力容器', desc:'容器内部发生剧烈的链式反应，产生高能射线与裂变产物。<br><br><strong>第二道屏障</strong>：坚固的钢制压力容器，能承受高压并阻挡射线外泄。', img:'barrier2.png' },
+    nuc3: { title:'控制棒·镉棒吸收中子', desc:'中子是维持链式反应的"子弹"，若不控制会导致反应过快。<br><br><strong>调节方式</strong>：镉棒吸收中子的能力极强，通过插入深浅来控制反应功率。', img:'controlrod.png', layout:'vertical' },
+    nuc4: { title:'第三道屏障·安全壳', desc:'防止极端情况下放射性物质扩散到环境。<br><br><strong>第三道屏障</strong>：厚达1-1.5米、内衬钢板的钢筋混凝土建筑物（安全壳），能屏蔽绝大部分射线。', img:'barrier3.png' }
+};
+var nucRewardGiven = false;
+
+function showNuclearCard(data, cardId) {
+    var card = document.createElement('div');
+    card.className = 'physical-card';
+    card.style.top = '20%';
+
+    var hasImg = !!data.img;
+    var isHorizontal = hasImg && data.layout !== 'vertical';
+    if (isHorizontal) {
+        card.style.width = '700px';
+        card.style.left = ((window.innerWidth - 700) / 2) + 'px';
+        card.style.padding = '20px';
+        card.style.display = 'flex';
+        card.style.flexDirection = 'row';
+        card.style.alignItems = 'stretch';
+        card.style.gap = '20px';
+        card.innerHTML =
+            '<div style="flex-shrink:0; width:280px; display:flex; align-items:center;">' +
+                '<img src="' + data.img + '" style="width:100%; border-radius:10px; border:1px solid #d4af37;">' +
+            '</div>' +
+            '<div style="flex:1; display:flex; flex-direction:column; justify-content:center; text-align:left;">' +
+                '<div style="display:inline-block;padding:3px 15px;background:#7b4fbf;color:white;border-radius:20px;font-size:0.9rem;margin-bottom:12px;align-self:flex-start;">稀有卡牌</div>' +
+                '<div style="font-size:1.6rem; font-weight:bold; color:#8b5a2b; margin-bottom:10px;">' + data.title + '</div>' +
+                '<div style="font-size:1.3rem; color:#5a4a2a; line-height:1.6;">' + data.desc + '</div>' +
+                '<div style="margin-top:14px; font-size:0.9rem; color:#b8860b; text-align:center;">✨ 点击收集 ✨</div>' +
+            '</div>';
+    } else {
+        card.style.width = '380px';
+        card.style.left = ((window.innerWidth - 380) / 2) + 'px';
+        card.style.padding = '24px';
+        var vertImgHtml = hasImg ? '<img src="' + data.img + '" style="width:100%; max-width:300px; border-radius:10px; margin:10px 0; border:1px solid #d4af37;">' : '';
+        card.innerHTML = '<div style="display:inline-block;padding:3px 15px;background:#7b4fbf;color:white;border-radius:20px;font-size:0.9rem;margin-bottom:12px;">稀有卡牌</div>' +
+            '<div style="font-size:1.6rem; font-weight:bold; color:#8b5a2b; margin-bottom:8px;">' + data.title + '</div>' +
+            vertImgHtml +
+            '<div style="font-size:1.3rem; color:#5a4a2a; line-height:1.5; text-align:left; padding:0 8px;">' + data.desc + '</div>' +
+            '<div style="margin-top:14px; font-size:0.9rem; color:#b8860b;">✨ 点击收集 ✨</div>';
+    }
+
+    document.body.appendChild(card);
+    card.addEventListener('click', function(e) {
+        e.stopPropagation();
+        card.classList.add('collecting');
+        setTimeout(function() {
+            card.remove();
+            var area = document.getElementById('cardCollectionArea_step4');
+            if (area) {
+                if (area.innerHTML.indexOf('完成') !== -1) area.innerHTML = '';
+                if (!nucMiniCollected[cardId]) {
+                    nucMiniCollected[cardId] = true;
+                    var mini = document.createElement('div');
+                    mini.className = 'mini-card';
+                    mini.innerHTML = '<div class="mini-symbol">☢️</div><div class="mini-name">' + data.title.split('·')[0] + '</div>';
+                    area.appendChild(mini);
+                }
+            }
+            if (window.updateCardCollection) window.updateCardCollection(cardId);
+        }, 300);
+    });
+}
+
+function checkNucComplete() {
+    if (nucFound.nuc1 && nucFound.nuc2 && nucFound.nuc3 && nucFound.nuc4 && !nucRewardGiven) {
+        nucRewardGiven = true;
+        setTimeout(function() {
+            var card = document.createElement('div');
+            card.className = 'physical-card';
+            card.style.left = ((window.innerWidth - 320) / 2) + 'px';
+            card.style.top = '20%';
+            card.innerHTML = '<div style="display:inline-block;padding:3px 15px;background:#7b4fbf;color:white;border-radius:20px;font-size:0.8rem;margin-bottom:12px;">稀有卡牌</div><div class="card-symbol">☢️</div><div class="card-name">核安防护员</div><div class="card-desc">识别核电站所有防护装置及其屏障</div><div style="margin-top:12px;font-size:0.8rem;color:#b8860b;">✨ 点击收集 ✨</div>';
+            document.body.appendChild(card);
+            card.addEventListener('click', function(e) {
+                e.stopPropagation();
+                card.classList.add('collecting');
+                setTimeout(function() {
+                    card.remove();
+                    if (window.updateCardCollection) window.updateCardCollection('nuclear_guard');
+                }, 300);
+            });
+        }, 500);
+    }
+}
+
+// 核电站热点点击
+var nucHotspots = document.querySelectorAll('#nuclearOverlay .hotspot');
+var nucBadgesContainer = document.createElement('div');
+nucBadgesContainer.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;';
+var nuclearOverlay = document.getElementById('nuclearOverlay');
+if (nuclearOverlay) nuclearOverlay.appendChild(nucBadgesContainer);
+
+nucHotspots.forEach(function(hs) {
+    hs.addEventListener('click', function(e) {
+        e.stopPropagation();
+        var id = this.getAttribute('data-id');
+        if (!nucFound[id]) {
+            nucFound[id] = true;
+            this.classList.add('found');
+            placeRadBadge(nucBadgesContainer, this);
+        }
+        showNuclearCard(nucCardData[id], id);
+        checkNucComplete();
+    });
+});
+
+// ===== 核电站图片缩放 =====
+(function() {
+    var viewport = document.getElementById('nuclearViewport');
+    var wrapper = document.getElementById('nuclearWrapper');
+    var img = document.getElementById('nuclearImg');
+    var zoomLabel = document.getElementById('nuclearZoomLabel');
+    if (!viewport || !wrapper || !img) return;
+
+    var scale = 1;
+    var tx = 0, ty = 0;
+    var isDragging = false;
+    var dragStartX = 0, dragStartY = 0;
+    var dragTx = 0, dragTy = 0;
+    var minScale = 1, maxScale = 3, stepScale = 0.25;
+
+    function applyTransform() {
+        wrapper.style.transform = 'translate(' + tx + 'px, ' + ty + 'px) scale(' + scale + ')';
+        zoomLabel.innerText = Math.round(scale * 100) + '%';
+    }
+
+    function resetZoom() {
+        scale = 1; tx = 0; ty = 0;
+        applyTransform();
+        viewport.style.cursor = 'grab';
+    }
+    window.nuclearResetZoom = resetZoom;
+
+    document.getElementById('nuclearZoomIn').addEventListener('click', function() {
+        scale = Math.min(maxScale, scale + stepScale);
+        applyTransform();
+        viewport.style.cursor = scale > 1 ? 'grab' : 'default';
+    });
+    document.getElementById('nuclearZoomOut').addEventListener('click', function() {
+        scale = Math.max(minScale, scale - stepScale);
+        if (scale <= 1) { tx = 0; ty = 0; }
+        applyTransform();
+        viewport.style.cursor = scale > 1 ? 'grab' : 'default';
+    });
+    document.getElementById('nuclearZoomReset').addEventListener('click', resetZoom);
+
+    viewport.addEventListener('wheel', function(e) {
+        e.preventDefault();
+        var rect = viewport.getBoundingClientRect();
+        var mx = e.clientX - rect.left;
+        var my = e.clientY - rect.top;
+        var oldScale = scale;
+        if (e.deltaY < 0) scale = Math.min(maxScale, scale + stepScale);
+        else scale = Math.max(minScale, scale - stepScale);
+        if (scale <= 1) { tx = 0; ty = 0; }
+        else {
+            tx = mx - (mx - tx) * (scale / oldScale);
+            ty = my - (my - ty) * (scale / oldScale);
+        }
+        applyTransform();
+        viewport.style.cursor = scale > 1 ? 'grab' : 'default';
+    });
+
+    viewport.addEventListener('mousedown', function(e) {
+        if (scale <= 1) return;
+        isDragging = true;
+        dragStartX = e.clientX; dragStartY = e.clientY;
+        dragTx = tx; dragTy = ty;
+        viewport.classList.add('grabbing');
+        e.preventDefault();
+    });
+    window.addEventListener('mousemove', function(e) {
+        if (!isDragging) return;
+        tx = dragTx + (e.clientX - dragStartX);
+        ty = dragTy + (e.clientY - dragStartY);
+        applyTransform();
+    });
+    window.addEventListener('mouseup', function() {
+        if (isDragging) { isDragging = false; viewport.classList.remove('grabbing'); }
+    });
+
+    if (img.complete) { fitImage(); } else { img.onload = fitImage; }
+    function fitImage() {
+        img.style.width = '100%';
+        img.style.height = 'auto';
+    }
+})();
+
+// 重置代码
+// nucFound = { nuc1:false, nuc2:false, nuc3:false, nuc4:false };
+// nucRewardGiven = false;
+// nucMiniCollected = {};
+// if (nucBadgesContainer) nucBadgesContainer.innerHTML = '';
+// var nucHots = document.querySelectorAll('#nuclearOverlay .hotspot');
+// nucHots.forEach(function(h) { h.classList.remove('found'); });
+// if (typeof window.nuclearResetZoom === 'function') window.nuclearResetZoom();
+</script>
+
+<!-- ====== 卡牌系统条目 ====== -->
+<!--
+在 cardRanks 中添加：
+nuc1: 'rare', nuc2: 'rare', nuc3: 'rare', nuc4: 'rare', nuclear_guard: 'legend'
+
+在 cardDisplayNames 中添加：
+nuc1: '第一道屏障·燃料芯块及包壳', nuc2: '第二道屏障·钢制压力容器',
+nuc3: '控制棒·镉棒吸收中子', nuc4: '第三道屏障·安全壳', nuclear_guard: '核安防护员'
+
+在 cardSymbols 中添加：
+nuc1: '⚡', nuc2: '🛡️', nuc3: '⚙️', nuc4: '🏗️', nuclear_guard: '☢️'
+
+在 cardDescriptions 中添加：
+nuc1: '燃料芯块及包壳将放射性物质封闭在内部',
+nuc2: '坚固钢制压力容器承受高压并阻挡射线外泄',
+nuc3: '镉棒吸收中子，通过插入深浅控制反应功率',
+nuc4: '厚达1-1.5米钢筋混凝土安全壳屏蔽绝大部分射线',
+nuclear_guard: '识别核电站所有防护装置及其屏障'
+
+在 globalCollectedCards 中添加：
+nuc1: false, nuc2: false, nuc3: false, nuc4: false, nuclear_guard: false
+
+在 cardOrder 中添加：
+'nuc1', 'nuc2', 'nuc3', 'nuc4', 'nuclear_guard'
+-->

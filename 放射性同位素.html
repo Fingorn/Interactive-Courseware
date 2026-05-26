@@ -1562,16 +1562,22 @@ function showCardPreview(cardId) {
                     </div>
                 </div>
 
-                <div class="geiger-display">
-                    <div class="cpm-label">☢ 盖革计数器读数</div>
-                    <div class="cpm-value" id="cpmValue">0</div>
-                    <div class="cpm-label">cpm（每分钟计数）</div>
-                </div>
-
-                <div style="text-align:center; margin:12px 0;" id="expControls">
+                <div style="text-align:center; margin:-34px 0 12px 0;" id="expControls">
                     <button class="exp-btn" id="btnExp1">🔛 开启α源</button>
                     <button class="exp-btn" id="btnExp2" disabled>🧱 放入铝箔</button>
                     <button class="exp-btn danger" id="btnExp3" disabled>🔚 移开α源</button>
+                </div>
+
+                <div class="geiger-display" style="display:flex; align-items:center; gap:20px; padding:16px 20px;">
+                    <div style="flex-shrink:0; text-align:center;">
+                        <div class="cpm-label">☢ 盖革计数器读数</div>
+                        <div class="cpm-value" id="cpmValue">0</div>
+                        <div class="cpm-label">cpm（每分钟计数）</div>
+                    </div>
+                    <div style="flex-shrink:0;">
+                        <canvas id="realtimeCurve" width="408" height="216" style="display:block; border-radius:8px; background:#020a10; border:1px solid #1a3a4a;"></canvas>
+                    </div>
+                    <div id="realtimeNote" style="flex-shrink:0; max-width:280px; color:#ffaa44; font-size:1.15rem; line-height:1.7; display:none;"></div>
                 </div>
                 <div style="text-align:center; font-size:0.8rem; color:#8acbff;" id="expHint">点击"开启α源"开始实验</div>
                 <div id="expTipArea" style="background:#0d2435; border-radius:0.8rem; padding:10px 14px; margin:8px 0; font-size:0.85rem; color:#b4d0ec; min-height:36px;"></div>
@@ -1587,8 +1593,11 @@ function showCardPreview(cardId) {
 
         <!-- 推导区（实验3完成后出现） -->
         <div id="deriveZone" style="display:none; margin-top:20px;">
-            <div style="background:#0b1a20; border:1px solid #2c8faa; border-radius:1rem; padding:14px 18px; margin-bottom:16px; font-size:0.9rem; color:#b4d0ec;">
-                <strong>📖 已知事实：</strong>科学家在实验2后，将石蜡板放在探测器前，发现计数进一步增加。石蜡含大量氢原子，证明有穿透力极强且不带电的粒子从铝箔中飞出——这就是<strong style="color:#0ef;">中子</strong>。测量确认：每次反应释放<strong style="color:#ffaa44;">1个中子</strong>。
+            <div style="background:#0b1a20; border:1px solid #2c8faa; border-radius:1rem; padding:16px 20px; margin-bottom:16px; text-align:center;">
+                <div style="font-size:1.5rem; color:#b4d0ec; line-height:1.7; margin-bottom:12px; padding:0 100px;">
+                    <strong>📖 已知事实：</strong>科学家在实验2后，将石蜡板放在探测器前，发现计数进一步增加。石蜡含大量氢原子，证明有穿透力极强且不带电的粒子从铝箔中飞出——这就是<strong style="color:#0ef;">中子</strong>。测量确认：每次反应释放<strong style="color:#ffaa44;">1个中子</strong>。
+                </div>
+                <img src="wax.png" style="max-height:270px; border-radius:8px;">
             </div>
 
             <div class="derive-section visible" id="derive1">
@@ -2285,6 +2294,8 @@ function showCardPreview(cardId) {
         }
         function initExperiment() {
             if (decayInterval) { clearInterval(decayInterval); decayInterval = null; }
+            resetRealtimeCurve();
+            var note = document.getElementById('realtimeNote'); if (note) note.style.display = 'none';
             expState = 'idle';
             document.getElementById('cpmValue').innerText = '0';
             document.getElementById('expTipArea').innerHTML = '';
@@ -2341,6 +2352,112 @@ function showCardPreview(cardId) {
             requestAnimationFrame(step);
         }
 
+        // ========= 实时曲线 =========
+        var realtimeData = [];
+        var realtimeStartTime = 0;
+        var realtimeInterval = null;
+        var realtimeMaxCPM = 500;
+
+        function resetRealtimeCurve() {
+            realtimeData = [];
+            realtimeStartTime = 0;
+            if (realtimeInterval) { clearInterval(realtimeInterval); realtimeInterval = null; }
+            realtimeMaxCPM = 500;
+            var canvas = document.getElementById('realtimeCurve');
+            if (canvas) {
+                var ctx = canvas.getContext('2d');
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                drawRealtimeCurve();
+            }
+        }
+
+        function startRealtimeCurve(maxCPM) {
+            resetRealtimeCurve();
+            realtimeMaxCPM = maxCPM || 500;
+            realtimeStartTime = Date.now();
+            realtimeInterval = setInterval(function() {
+                var cpm = parseInt(document.getElementById('cpmValue').innerText) || 0;
+                var elapsed = (Date.now() - realtimeStartTime) / 1000;
+                realtimeData.push({ t: elapsed, cpm: cpm });
+                drawRealtimeCurve();
+            }, 200);
+        }
+
+        function updateRealtimeMax(maxCPM) {
+            realtimeMaxCPM = maxCPM;
+        }
+
+        function drawRealtimeCurve() {
+            var canvas = document.getElementById('realtimeCurve');
+            if (!canvas) return;
+            var ctx = canvas.getContext('2d');
+            var w = canvas.width, h = canvas.height;
+            var margin = { top: 12, right: 12, bottom: 26, left: 44 };
+            var pw = w - margin.left - margin.right;
+            var ph = h - margin.top - margin.bottom;
+
+            ctx.clearRect(0, 0, w, h);
+            ctx.fillStyle = '#020a10';
+            ctx.fillRect(0, 0, w, h);
+
+            // grid
+            ctx.strokeStyle = '#1a3a4a';
+            ctx.lineWidth = 0.5;
+            for (var i = 0; i <= 4; i++) {
+                var gy = margin.top + (ph / 4) * i;
+                ctx.beginPath();
+                ctx.moveTo(margin.left, gy);
+                ctx.lineTo(w - margin.right, gy);
+                ctx.stroke();
+            }
+            for (var i = 0; i <= 4; i++) {
+                var gx = margin.left + (pw / 4) * i;
+                ctx.beginPath();
+                ctx.moveTo(gx, margin.top);
+                ctx.lineTo(gx, h - margin.bottom);
+                ctx.stroke();
+            }
+
+            // axes
+            ctx.strokeStyle = '#5fd9ff';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(margin.left, margin.top);
+            ctx.lineTo(margin.left, h - margin.bottom);
+            ctx.lineTo(w - margin.right, h - margin.bottom);
+            ctx.stroke();
+
+            // y-axis ticks
+            ctx.fillStyle = '#8acbff';
+            ctx.font = '9px sans-serif';
+            ctx.textAlign = 'right';
+            for (var i = 0; i <= 4; i++) {
+                var val = Math.round(realtimeMaxCPM * (4 - i) / 4);
+                var ty = margin.top + (ph / 4) * i;
+                ctx.fillText(val, margin.left - 4, ty + 3);
+            }
+
+            // data curve
+            if (realtimeData.length < 2) return;
+
+            var maxT = realtimeData[realtimeData.length - 1].t;
+            if (maxT < 4) maxT = 4;
+
+            ctx.strokeStyle = '#0ef';
+            ctx.lineWidth = 2;
+            ctx.shadowColor = 'rgba(0,238,255,0.5)';
+            ctx.shadowBlur = 4;
+            ctx.beginPath();
+            for (var i = 0; i < realtimeData.length; i++) {
+                var x = margin.left + (realtimeData[i].t / maxT) * pw;
+                var y = margin.top + (1 - realtimeData[i].cpm / realtimeMaxCPM) * ph;
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+        }
+
         // ========= 按钮事件 =========
         document.getElementById('btnExp1').addEventListener('click', function() {
             if (expState !== 'idle') return;
@@ -2348,8 +2465,9 @@ function showCardPreview(cardId) {
             document.getElementById('alphaSourceIcon').classList.add('active');
             document.getElementById('btnExp1').disabled = true;
             document.getElementById('btnExp2').disabled = false;
-            document.getElementById('expHint').innerText = '实验1进行中…点击盖革计数器查看曲线';
-            animateCPM(245, 800, function() {
+            document.getElementById('expHint').innerText = '实验1进行中…观察右侧实时曲线';
+            startRealtimeCurve(500);
+            animateCPM(245, 720, function() {
                 addLog('实验1：开启α源，不放铝箔。盖革计数器读数：245 cpm', false);
                 document.getElementById('expTipArea').innerHTML = '<strong>观察：</strong>α粒子本身会使盖革计数器计数，读数为 245 cpm。';
             });
@@ -2363,15 +2481,15 @@ function showCardPreview(cardId) {
             document.getElementById('btnExp2').disabled = true;
             document.getElementById('btnExp3').disabled = false;
             document.getElementById('expHint').innerText = '实验2进行中…观察计数变化';
+            updateRealtimeMax(2200);
             // 从245跳到1890
-            animateCPM(1890, 400, function() {
+            animateCPM(1890, 360, function() {
                 addLog('实验2：放入铝箔。盖革计数器瞬间跳至 1890 cpm！', true);
                 document.getElementById('expTipArea').innerHTML = '<strong>观察：</strong>放入铝箔后计数大幅增加（1890 cpm），说明α粒子与铝核发生了反应，产生了<strong style="color:#ffaa44;">新的辐射</strong>。';
                 // 然后缓慢降到1500
                 setTimeout(function() {
-                    animateCPM(1500, 1500, function() {
+                    animateCPM(1500, 1350, function() {
                         addLog('计数逐渐稳定在约 1500 cpm', false);
-                        document.getElementById('expTipArea').innerHTML = '<strong>观察：</strong>计数从峰值1890缓慢下降，稳定在约1500 cpm。点击盖革计数器查看完整曲线。';
                     });
                 }, 600);
             });
@@ -2384,29 +2502,30 @@ function showCardPreview(cardId) {
             document.getElementById('alphaSourceIcon').classList.add('removed');
             document.getElementById('btnExp3').disabled = true;
             document.getElementById('expHint').innerText = '实验3进行中…α源已移开，但铝箔仍在辐射！';
-            animateCPM(680, 500, function() {
-                addLog('实验3：移开α源！计数器未归零，初始读数 680 cpm……', true);
-                document.getElementById('expTipArea').innerHTML = '<strong style="color:#ffaa44;">⚠ 关键发现：</strong>α源已移开，但铝箔仍在发射辐射！计数从680 cpm开始逐渐衰减，具有固定半衰期（约3分钟）。<strong>铝箔自己变成了放射源！</strong>';
-                // 模拟指数衰减
-                var decayStart = 680;
-                var decayStartTime = Date.now();
-                if (decayInterval) clearInterval(decayInterval);
-                decayInterval = setInterval(function() {
-                    var elapsed = (Date.now() - decayStartTime) / 1000; // seconds
-                    var halfLife = 12; // 12秒（演示用加速版）
-                    var current = Math.round(decayStart * Math.pow(0.5, elapsed / halfLife));
-                    if (current < 10) { clearInterval(decayInterval); current = 0; }
-                    document.getElementById('cpmValue').innerText = current;
-                }, 500);
+            updateRealtimeMax(2000);
+            // 从当前读数开始指数衰减，不再线性跳变
+            var currentCPM = parseInt(document.getElementById('cpmValue').innerText) || 1500;
+            var decayStart = currentCPM;
+            var decayStartTime = Date.now();
+            addLog('实验3：移开α源！计数器未归零，读数 ' + decayStart + ' cpm，开始指数衰减……', true);
+            var note = document.getElementById('realtimeNote'); note.style.display = 'block';
+            note.innerHTML = '<strong style="color:#ffaa44;">⚠ 关键发现：</strong><br>α源已移开，但铝箔仍在发射辐射！计数从' + decayStart + ' cpm开始呈<strong>指数衰减</strong>，具有固定半衰期（约3分钟）。<strong>铝箔自己变成了放射源！</strong>';
+            if (decayInterval) clearInterval(decayInterval);
+            decayInterval = setInterval(function() {
+                var elapsed = (Date.now() - decayStartTime) / 1000;
+                var halfLife = 10.8;
+                var current = Math.round(decayStart * Math.pow(0.5, elapsed / halfLife));
+                if (current < 10) { clearInterval(decayInterval); current = 0; }
+                document.getElementById('cpmValue').innerText = current;
+            }, 270);
 
-                // 3秒后显示推导区
-                setTimeout(function() {
-                    document.getElementById('deriveZone').style.display = 'block';
-                    document.getElementById('expHint').innerText = '实验完成！请完成下方的推导任务 →';
-                    addLog('实验记录：铝箔被α粒子轰击后，产生了某种新的放射性物质，它会自行衰变。', true);
-                    drawDeriveMiniCurve(1);
-                }, 3000);
-            });
+            // 3秒后显示推导区
+            setTimeout(function() {
+                document.getElementById('deriveZone').style.display = 'block';
+                document.getElementById('expHint').innerText = '实验完成！请完成下方的推导任务 →';
+                addLog('实验记录：铝箔被α粒子轰击后，产生了某种新的放射性物质，它会自行衰变。', true);
+                drawDeriveMiniCurve(1);
+            }, 3000);
         });
 
         // 点击盖革计数器图标查看曲线
@@ -2541,22 +2660,68 @@ function showCardPreview(cardId) {
                 <!-- 步骤4：射线应用工坊 -->
                 <div id="step4Exp" class="exp-container">
                     <style>
-                        .match-area { display:flex; gap:24px; flex-wrap:wrap; min-height:400px; }
-                        .match-column { flex:1; min-width:200px; display:flex; flex-direction:column; gap:12px; }
-                        .match-card {
+                        .map-workshop { background:#0a1620; border:2px solid #2d6a85; border-radius:1.5rem; padding:16px; margin-bottom:15px; }
+                        .map-wrapper { position:relative; display:inline-block; cursor:default; }
+                        .map-bg { display:block; max-width:100%; max-height:624px; margin:0 auto; border-radius:12px; }
+                        .map-hotspots { position:absolute; top:0; left:0; width:100%; height:100%; }
+                        .map-zone {
+                            position:absolute; width:90px; height:90px; transform:translate(-50%,-50%);
+                            cursor:pointer; background:rgba(0,212,255,0.12);
+                            border:3px dashed #00d4ff; border-radius:50%;
+                            transition:all 0.3s ease; display:flex; align-items:center; justify-content:center;
+                        }
+                        .map-zone:hover { background:rgba(0,212,255,0.25); border-color:#5fd9ff; box-shadow:0 0 20px rgba(0,212,255,0.3); }
+                        .map-zone .zone-pulse {
+                            width:20px; height:20px; border-radius:50%; background:#00d4ff;
+                            animation:hotspotPulse 1.8s ease-in-out infinite;
+                        }
+                        .map-zone .zone-label {
+                            position:absolute; top:100%; left:50%; transform:translateX(-50%);
+                            margin-top:6px; font-size:0.85rem; color:#8acbff; white-space:nowrap;
+                            background:rgba(0,0,0,0.7); padding:2px 10px; border-radius:10px;
+                        }
+                        .map-zone.matched { border-color:#4caf50; background:rgba(76,175,80,0.2); box-shadow:0 0 20px rgba(76,175,80,0.4); }
+                        .map-zone.matched .zone-pulse { background:#4caf50; animation:none; }
+                        .map-zone.drag-hover { border-color:#ffaa44; background:rgba(255,170,68,0.3); box-shadow:0 0 25px rgba(255,170,68,0.5); }
+                        .map-zone.wrong-flash { border-color:#f44336; animation:shake 0.4s ease; }
+                        /* 应用图片弹窗 */
+                        .app-modal-overlay {
+                            display:none; position:fixed; top:0; left:0; width:100%; height:100%;
+                            background:rgba(0,0,0,0.75); z-index:3000; justify-content:center; align-items:center;
+                        }
+                        .app-modal-overlay.show { display:flex; }
+                        .app-modal-content {
+                            background:linear-gradient(145deg,#0f2535,#0a1a28); border:2px solid #2d6a85;
+                            border-radius:1.5rem; padding:24px; max-width:90vw; max-height:90vh;
+                            text-align:center; position:relative;
+                        }
+                        .app-modal-close {
+                            position:absolute; top:10px; right:14px; font-size:1.8rem; color:#8acbff;
+                            cursor:pointer; background:none; border:none; line-height:1;
+                        }
+                        .app-modal-close:hover { color:#ff6666; }
+                        .app-modal-img { max-width:100%; max-height:65vh; border-radius:10px; border:1px solid #2d6a85; }
+                        .app-modal-caption { color:#b4d0ec; font-size:1.1rem; margin-top:12px; line-height:1.5; }
+                        /* 同位素托盘 */
+                        .isotope-tray { display:flex; gap:16px; justify-content:center; flex-wrap:wrap; margin:16px 0; }
+                        .isotope-card {
                             background: linear-gradient(145deg, #0f2535, #0a1a28);
                             border: 2px solid #2a5570; border-radius: 1.2rem;
-                            padding: 20px 16px; text-align: center; cursor: pointer;
+                            padding: 16px 14px; text-align: center; cursor: pointer;
                             transition: all 0.25s ease; user-select: none;
-                            font-size: 1.1rem; min-height: 100px;
+                            font-size: 1.1rem; min-width:120px;
                             display: flex; flex-direction: column; justify-content: center; align-items: center;
                         }
-                        .match-card:hover { border-color: #5fd9ff; transform: translateY(-2px); box-shadow: 0 0 15px rgba(0,212,255,0.2); }
-                        .match-card.selected { border-color: #ffaa44; box-shadow: 0 0 20px rgba(255,170,68,0.4); }
-                        .match-card.matched-correct { border-color: #4caf50; background: #0a2a10; box-shadow: 0 0 20px rgba(76,175,80,0.3); cursor: default; }
-                        .match-card.matched-wrong { border-color: #f44336; animation: shake 0.4s ease; }
-                        .match-card .match-icon { font-size: 2.5rem; margin-bottom: 8px; }
-                        .match-card .match-sub { font-size: 0.85rem; color:#8acbff; margin-top:6px; }
+                        .isotope-card:hover { border-color: #5fd9ff; transform: translateY(-2px); box-shadow: 0 0 15px rgba(0,212,255,0.2); }
+                        .isotope-card.selected { border-color: #ffaa44; box-shadow: 0 0 20px rgba(255,170,68,0.4); }
+                        .isotope-card.matched { border-color: #4caf50; background: #0a2a10; box-shadow: 0 0 20px rgba(76,175,80,0.3); cursor: default; opacity:0.7; }
+                        .isotope-card.matched-wrong { border-color: #f44336; animation: shake 0.4s ease; }
+                        .isotope-card .iso-icon { font-size: 2rem; margin-bottom: 6px; }
+                        .isotope-card .iso-sub { font-size: 0.8rem; color:#8acbff; }
+                        .isotope-card .iso-rad { font-size: 0.75rem; color:#ffaa44; margin-top:2px; }
+                        .match-progress { display:flex; gap:8px; justify-content:center; margin-bottom:15px; }
+                        .match-progress-dot { width:24px; height:24px; border-radius:50%; background:#2a5570; border:2px solid transparent; transition:all 0.3s; }
+                        .match-progress-dot.done { background:#4caf50; border-color:#8fdf8f; }
                         .knowledge-popup {
                             position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
                             background: linear-gradient(145deg, #fff8e7, #f5e6c8);
@@ -2568,76 +2733,88 @@ function showCardPreview(cardId) {
                         .knowledge-popup h4 { color: #8b5a2b; margin-bottom: 12px; font-size: 1.3rem; }
                         .knowledge-popup p { color: #5a4a2a; font-size: 1rem; line-height: 1.5; }
                         .knowledge-popup button { background: #d4af37; border: none; padding: 8px 24px; border-radius: 30px; cursor: pointer; font-weight: bold; margin-top: 15px; }
-                        .match-progress { display:flex; gap:8px; justify-content:center; margin-bottom:15px; }
-                        .match-progress-dot { width:24px; height:24px; border-radius:50%; background:#2a5570; border:2px solid transparent; transition:all 0.3s; }
-                        .match-progress-dot.done { background:#4caf50; border-color:#8fdf8f; }
-                        .match-connector { display:flex; align-items:center; justify-content:center; font-size:2rem; color:#2c6485; padding:0 8px; }
-                        @media (max-width:600px) { .match-connector { display:none; } }
                     </style>
 
-                    <h4 style="font-size:1.5rem; margin-bottom:8px;">📡 射线应用工坊 · 同位素配对</h4>
+                    <h4 style="font-size:1.5rem; margin-bottom:8px;">⚙️ 射线应用工坊 · 探索地图</h4>
                     <p style="color:#b4d0ec; font-size:0.95rem; margin-bottom:15px;">
-                        将左侧的放射性同位素与右侧的应用场景配对（点击选择同位素，再点击目标应用卡片）
+                        点击地图上的区域查看应用图片，然后将下方同位素拖拽到正确的地图位置完成配对
                     </p>
 
                     <div class="match-progress" id="matchProgress">
-                        <div class="match-progress-dot" data-idx="0"></div>
-                        <div class="match-progress-dot" data-idx="1"></div>
-                        <div class="match-progress-dot" data-idx="2"></div>
-                        <div class="match-progress-dot" data-idx="3"></div>
+                        <div class="match-progress-dot" data-zone="hospital"></div>
+                        <div class="match-progress-dot" data-zone="factory"></div>
+                        <div class="match-progress-dot" data-zone="farm"></div>
+                        <div class="match-progress-dot" data-zone="archeology"></div>
                     </div>
 
-                    <div class="match-area" id="matchArea">
-                        <div class="match-column" id="isotopeColumn">
-                            <div class="match-card isotope-card" data-pair="i131" draggable="true">
-                                <div class="match-icon">⚛️</div>
-                                <strong>碘-131</strong>
-                                <div class="match-sub">I-131 · β⁻放射源</div>
+                    <div class="map-workshop">
+                        <div style="display:flex; gap:8px; align-items:flex-start; justify-content:center;">
+                            <!-- 地图 -->
+                            <div class="map-wrapper" id="mapWrapper">
+                                <img class="map-bg" src="地图.png" id="mapImg" alt="放射性同位素应用地图">
+                                <div id="hoverTooltip" style="display:none; position:absolute; z-index:100; pointer-events:none; background:rgba(10,22,32,0.95); border:2px solid #2d6a85; border-radius:12px; padding:8px; width:1620px; max-width:1620px; box-shadow:0 8px 24px rgba(0,0,0,0.6);">
+                                    <img id="hoverTooltipImg" src="" style="width:100%; border-radius:8px; display:block;">
+                                    <div id="hoverTooltipLabel" style="color:#8acbff; font-size:0.8rem; text-align:center; margin-top:6px;"></div>
+                                </div>
+                                <div class="map-hotspots" id="mapHotspots">
+                                    <div class="map-zone" data-zone="hospital" style="left:20%; top:25%;">
+                                        <div class="zone-pulse"></div>
+                                        <div class="zone-label">🏥 医院</div>
+                                    </div>
+                                    <div class="map-zone" data-zone="factory" style="left:75%; top:25%;">
+                                        <div class="zone-pulse"></div>
+                                        <div class="zone-label">🏭 工厂</div>
+                                    </div>
+                                    <div class="map-zone" data-zone="farm" style="left:20%; top:75%;">
+                                        <div class="zone-pulse"></div>
+                                        <div class="zone-label">🌾 农田</div>
+                                    </div>
+                                    <div class="map-zone" data-zone="archeology" style="left:75%; top:75%;">
+                                        <div class="zone-pulse"></div>
+                                        <div class="zone-label">🏺 考古现场</div>
+                                    </div>
+                                </div>
                             </div>
-                            <div class="match-card isotope-card" data-pair="co60" draggable="true">
-                                <div class="match-icon">⚛️</div>
-                                <strong>钴-60</strong>
-                                <div class="match-sub">Co-60 · γ放射源</div>
-                            </div>
-                            <div class="match-card isotope-card" data-pair="p32" draggable="true">
-                                <div class="match-icon">⚛️</div>
-                                <strong>磷-32</strong>
-                                <div class="match-sub">P-32 · β⁻放射源</div>
-                            </div>
-                            <div class="match-card isotope-card" data-pair="c14" draggable="true">
-                                <div class="match-icon">⚛️</div>
-                                <strong>碳-14</strong>
-                                <div class="match-sub">C-14 · β⁻放射源</div>
-                            </div>
-                        </div>
 
-                        <div class="match-connector">⟷</div>
-
-                        <div class="match-column" id="applicationColumn">
-                            <div class="match-card app-card" data-pair="i131">
-                                <div class="match-icon">💊</div>
-                                <strong>医疗：治疗甲状腺疾病</strong>
-                                <div class="match-sub">碘-131被甲状腺吸收，破坏癌细胞</div>
-                            </div>
-                            <div class="match-card app-card" data-pair="co60">
-                                <div class="match-icon">🏭</div>
-                                <strong>工业：γ射线探伤</strong>
-                                <div class="match-sub">检测金属内部缺陷</div>
-                            </div>
-                            <div class="match-card app-card" data-pair="p32">
-                                <div class="match-icon">🌾</div>
-                                <strong>农业：示踪原子</strong>
-                                <div class="match-sub">研究肥料在植物中的吸收路径</div>
-                            </div>
-                            <div class="match-card app-card" data-pair="c14">
-                                <div class="match-icon">🏺</div>
-                                <strong>考古：测定年代</strong>
-                                <div class="match-sub">半衰期5730年 · 碳定年法</div>
+                            <!-- 同位素（方框内右侧） -->
+                            <div style="width:180px; flex-shrink:0;">
+                                <div style="font-size:1.2rem; color:#8acbff; margin-bottom:6px; text-align:center;">📌 拖拽配对</div>
+                                <div class="isotope-tray" id="isotopeTray" style="flex-direction:column; gap:5px;">
+                                    <div class="isotope-card" data-zone="hospital" draggable="true" style="min-width:auto; padding:14px 10px; font-size:1.15rem;">
+                                        <div class="iso-icon" style="font-size:2rem;">⚛️</div>
+                                        <div class="iso-sub" style="font-size:1.2rem;">I-131</div>
+                                        <div class="iso-rad" style="font-size:1.2rem;">β射线</div>
+                                    </div>
+                                    <div class="isotope-card" data-zone="factory" draggable="true" style="min-width:auto; padding:14px 10px; font-size:1.15rem;">
+                                        <div class="iso-icon" style="font-size:2rem;">⚛️</div>
+                                        <div class="iso-sub" style="font-size:1.2rem;">Co-60</div>
+                                        <div class="iso-rad" style="font-size:1.2rem;">γ射线</div>
+                                    </div>
+                                    <div class="isotope-card" data-zone="farm" draggable="true" style="min-width:auto; padding:14px 10px; font-size:1.15rem;">
+                                        <div class="iso-icon" style="font-size:2rem;">⚛️</div>
+                                        <div class="iso-sub" style="font-size:1.2rem;">P-32</div>
+                                        <div class="iso-rad" style="font-size:1.2rem;">β射线</div>
+                                    </div>
+                                    <div class="isotope-card" data-zone="archeology" draggable="true" style="min-width:auto; padding:14px 10px; font-size:1.15rem;">
+                                        <div class="iso-icon" style="font-size:2rem;">⚛️</div>
+                                        <div class="iso-sub" style="font-size:1.2rem;">C-14</div>
+                                        <div class="iso-rad" style="font-size:1.2rem;">β射线</div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
 
-                    <div id="matchFeedback" style="margin:15px 0; min-height:40px; text-align:center; font-size:1rem;"></div>
+                    <div id="matchFeedback" style="margin:10px 0; min-height:36px; text-align:center; font-size:1rem;"></div>
+
+                    <!-- 应用图片弹窗 -->
+                    <div class="app-modal-overlay" id="appImageModal">
+                        <div class="app-modal-content">
+                            <button class="app-modal-close" id="appModalClose">✕</button>
+                            <img class="app-modal-img" id="appModalImg" src="" alt="应用图片">
+                            <div class="app-modal-caption" id="appModalCaption"></div>
+                        </div>
+                    </div>
 
                     <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
                         <button class="exp-btn" id="resetStep3Btn">🔄 重置配对</button>
@@ -2653,37 +2830,113 @@ function showCardPreview(cardId) {
 
     <script>
     (function() {
-        // ===== Step 3: Matching Game Logic =====
-        var pairs = ['i131', 'co60', 'p32', 'c14'];
-        var knowledgeMap = {
-            i131: '碘-131（I-131）发射β射线，会被甲状腺组织吸收，用于破坏甲状腺癌细胞或治疗甲亢。',
-            co60: '钴-60（Co-60）发射强γ射线，能穿透金属，检测焊缝、管道等内部的裂纹和气孔。',
-            p32: '磷-32（P-32）是β放射源，作为示踪原子添加到肥料中，用探测器追踪磷元素在植物体内的分布。',
-            c14: '碳-14（C-14）半衰期5730年，生物死亡后体内C-14逐渐衰变，通过测量剩余C-14含量推算年代。'
+        // ===== Step 4: Map Workshop Interaction =====
+        var zones = ['hospital', 'factory', 'farm', 'archeology'];
+        var zoneNames = { hospital:'医院', factory:'工厂', farm:'农田', archeology:'考古现场' };
+        var zoneIsotopes = { hospital:'i131', factory:'co60', farm:'p32', archeology:'c14' };
+        var isotopeNames = { i131:'碘-131', co60:'钴-60', p32:'磷-32', c14:'碳-14' };
+        var zoneImages = {
+            hospital:'I131.jpg',
+            factory:'gammascantower.jfif',
+            farm:'agriculture.png',
+            archeology:'C14_halflife.png'
         };
-        var matched = { i131: false, co60: false, p32: false, c14: false };
+        var zoneCaptions = {
+            hospital:'<strong>碘-131 · 医疗应用</strong><br>I-131发射β射线，被甲状腺组织吸收，用于治疗甲亢和甲状腺癌。图为碘-131药物。',
+            factory:'<strong>钴-60 · 工业探伤</strong><br>Co-60发射强γ射线，穿透金属检测焊缝、管道等内部的裂纹和气孔。',
+            farm:'<strong>磷-32 · 农业示踪</strong><br>P-32作为示踪原子添加到肥料中，用探测器追踪磷元素在植物体内的分布。',
+            archeology:'<strong>碳-14 · 考古定年</strong><br>C-14半衰期5730年，生物死亡后体内C-14逐渐衰变，通过测量剩余量推算文物年代。'
+        };
+        var knowledgeMap = {
+            hospital: '碘-131（I-131）发射β射线，会被甲状腺组织吸收，用于破坏甲状腺癌细胞或治疗甲亢。',
+            factory: '钴-60（Co-60）发射强γ射线，能穿透金属，检测焊缝、管道等内部的裂纹和气孔。',
+            farm: '磷-32（P-32）是β放射源，作为示踪原子添加到肥料中，用探测器追踪磷元素在植物体内的分布。',
+            archeology: '碳-14（C-14）半衰期5730年，生物死亡后体内C-14逐渐衰变，通过测量剩余C-14含量推算年代。'
+        };
+        var zoneCardIds = {
+            hospital:'hospital_card', factory:'factory_card',
+            farm:'farm_card', archeology:'archeology_card'
+        };
+        var zoneCardTitles = {
+            hospital:'碘-131 · 医疗应用', factory:'钴-60 · 工业探伤',
+            farm:'磷-32 · 农业示踪', archeology:'碳-14 · 考古定年'
+        };
+        var zoneCardDescs = {
+            hospital:'I-131发射β射线，被甲状腺吸收，用于治疗甲亢和甲状腺癌。',
+            factory:'Co-60发射强γ射线，穿透金属检测焊缝和管道内部缺陷。',
+            farm:'P-32作为示踪原子加入肥料，追踪磷元素在植物体内分布。',
+            archeology:'C-14半衰期5730年，通过测量剩余量推算文物年代。'
+        };
+
+        // State
+        var matched = { hospital:false, factory:false, farm:false, archeology:false };
         var selectedIsotope = null;
-        var step3CollectedReward = false;
+        var stepCollectedReward = false;
 
-        var isotopeCards = document.querySelectorAll('#isotopeColumn .isotope-card');
-        var appCards = document.querySelectorAll('#applicationColumn .app-card');
-        var feedback = document.getElementById('matchFeedback');
+        var mapZones = document.querySelectorAll('#mapHotspots .map-zone');
+        var isotopeCards = document.querySelectorAll('#isotopeTray .isotope-card');
         var progressDots = document.querySelectorAll('#matchProgress .match-progress-dot');
+        var feedback = document.getElementById('matchFeedback');
+        var modal = document.getElementById('appImageModal');
+        var modalImg = document.getElementById('appModalImg');
+        var modalCaption = document.getElementById('appModalCaption');
 
-        function showKnowledgePopup(pairId) {
-            var existing = document.querySelector('.knowledge-popup');
-            if (existing) existing.remove();
-            var popup = document.createElement('div');
-            popup.className = 'knowledge-popup';
-            popup.innerHTML = '<h4>📖 知识卡片</h4><p>' + knowledgeMap[pairId] + '</p><button>知道了</button>';
-            document.body.appendChild(popup);
-            popup.querySelector('button').onclick = function() { popup.remove(); };
+        // Show application image modal
+        function showAppImage(zoneId) {
+            modalImg.src = zoneImages[zoneId];
+            modalCaption.innerHTML = zoneNames[zoneId] + ' · 放射性同位素应用';
+            modal.classList.add('show');
         }
 
+        // Close modal
+        document.getElementById('appModalClose').addEventListener('click', function() {
+            modal.classList.remove('show');
+        });
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) modal.classList.remove('show');
+        });
+
+        // Show card on successful match
+        function showMatchCard(zoneId) {
+            var cardId = zoneCardIds[zoneId];
+            var card = document.createElement('div');
+            card.className = 'physical-card';
+            card.style.left = ((window.innerWidth - 320) / 2) + 'px';
+            card.style.top = '20%';
+            card.innerHTML = '<div style="display:inline-block;padding:3px 15px;background:#7b4fbf;color:white;border-radius:20px;font-size:0.8rem;margin-bottom:12px;">稀有卡牌</div>' +
+                '<div class="card-symbol">⚛️</div>' +
+                '<div class="card-name">' + zoneCardTitles[zoneId] + '</div>' +
+                '<div class="card-desc">' + zoneCardDescs[zoneId] + '</div>' +
+                '<div style="margin-top:12px;font-size:0.8rem;color:#b8860b;">✨ 点击收集 ✨</div>';
+            document.body.appendChild(card);
+            card.addEventListener('click', function(e) {
+                e.stopPropagation();
+                card.classList.add('collecting');
+                setTimeout(function() {
+                    card.remove();
+                    if (window.updateCardCollection) window.updateCardCollection(cardId);
+                    var area = document.getElementById('cardCollectionArea_step3');
+                    if (area) {
+                        if (area.innerHTML.indexOf('完成') !== -1 || area.querySelector('.placeholder')) area.innerHTML = '';
+                        var mini = document.createElement('div');
+                        mini.className = 'mini-card';
+                        mini.innerHTML = '<div class="mini-symbol">⚛️</div><div class="mini-name">' + zoneCardTitles[zoneId].split('·')[0] + '</div>';
+                        area.appendChild(mini);
+                        var tip = document.createElement('div');
+                        tip.style.cssText = 'position:fixed;bottom:40px;left:50%;transform:translateX(-50%);background:#7b4fbf;color:white;padding:12px 28px;border-radius:50px;font-size:1rem;z-index:2000;font-weight:bold;';
+                        tip.innerText = '🏆 获得卡牌：' + zoneCardTitles[zoneId] + '！';
+                        document.body.appendChild(tip);
+                        setTimeout(function() { tip.remove(); }, 2500);
+                    }
+                }, 300);
+            });
+        }
+
+        // Check all matched for final reward
         function checkAllMatched() {
-            var allDone = pairs.every(function(p) { return matched[p]; });
-            if (allDone && !step3CollectedReward) {
-                step3CollectedReward = true;
+            var allDone = zones.every(function(z) { return matched[z]; });
+            if (allDone && !stepCollectedReward) {
+                stepCollectedReward = true;
                 setTimeout(function() {
                     var card = document.createElement('div');
                     card.className = 'physical-card';
@@ -2699,7 +2952,6 @@ function showCardPreview(cardId) {
                             if (window.updateCardCollection) window.updateCardCollection('application_expert');
                             var area = document.getElementById('cardCollectionArea_step3');
                             if (area) {
-                                area.innerHTML = '';
                                 var mini = document.createElement('div');
                                 mini.className = 'mini-card';
                                 mini.innerHTML = '<div class="mini-symbol">🏆</div><div class="mini-name">射线应用专家</div>';
@@ -2716,101 +2968,147 @@ function showCardPreview(cardId) {
             }
         }
 
-        function attemptMatch(isoCard, appCard) {
-            var pairId = isoCard.dataset.pair;
-            if (matched[pairId]) return;
-            if (appCard.dataset.pair === pairId) {
-                matched[pairId] = true;
-                isoCard.classList.add('matched-correct');
-                appCard.classList.add('matched-correct');
-                isoCard.classList.remove('selected');
-                isoCard.setAttribute('draggable', 'false');
-                feedback.innerHTML = '<span style="color:#4caf50;">✅ 正确！</span>';
-                var idx = pairs.indexOf(pairId);
+        // Attempt to match
+        function attemptMatch(zoneId, isoEl) {
+            if (matched[zoneId]) return;
+            var targetIso = zoneIsotopes[zoneId]; // e.g. 'i131'
+            var isoZone = isoEl.dataset.zone; // 'hospital', 'factory', etc.
+            if (isoZone === zoneId) {
+                // Correct match!
+                matched[zoneId] = true;
+                isoEl.classList.add('matched');
+                isoEl.setAttribute('draggable', 'false');
+                // Mark the map zone
+                var mz = document.querySelector('#mapHotspots .map-zone[data-zone="'+zoneId+'"]');
+                if (mz) mz.classList.add('matched');
+                // Mark progress dot
+                var idx = zones.indexOf(zoneId);
                 progressDots[idx].classList.add('done');
-                showKnowledgePopup(pairId);
+                feedback.innerHTML = '<span style="color:#4caf50;font-size:1.2rem;">✅ 正确！' + isotopeNames[zoneIsotopes[zoneId]] + ' → ' + zoneNames[zoneId] + '</span>';
+                // Show card
+                showMatchCard(zoneId);
                 checkAllMatched();
             } else {
-                appCard.classList.add('matched-wrong');
-                isoCard.classList.add('matched-wrong');
-                feedback.innerHTML = '<span style="color:#f44336;">❌ 再试试看！</span>';
+                // Wrong match
+                var mz = document.querySelector('#mapHotspots .map-zone[data-zone="'+zoneId+'"]');
+                if (mz) { mz.classList.add('wrong-flash'); setTimeout(function(){mz.classList.remove('wrong-flash');}, 400); }
+                isoEl.classList.add('matched-wrong');
+                feedback.innerHTML = '<span style="color:#f44336;font-size:1.2rem;">❌ 再试试看！</span>';
                 setTimeout(function() {
-                    appCard.classList.remove('matched-wrong');
-                    isoCard.classList.remove('matched-wrong');
-                    if (selectedIsotope === isoCard) {
-                        isoCard.classList.remove('selected');
+                    isoEl.classList.remove('matched-wrong');
+                    if (selectedIsotope === isoEl) {
+                        isoEl.classList.remove('selected');
                         selectedIsotope = null;
                     }
                 }, 600);
             }
         }
 
+        // Map zone click
+        mapZones.forEach(function(zone) {
+            zone.addEventListener('click', function() {
+                var zoneId = this.dataset.zone;
+                if (matched[zoneId]) return; // already done
+                if (selectedIsotope) {
+                    showAppImage(zoneId);
+                    attemptMatch(zoneId, selectedIsotope);
+                    selectedIsotope.classList.remove('selected');
+                    selectedIsotope = null;
+                } else {
+                    showAppImage(zoneId);
+                }
+            });
+
+            // Hover: show tooltip centered on map
+            zone.addEventListener('mouseenter', function(e) {
+                var zId = zone.getAttribute('data-zone');
+                var tip = document.getElementById('hoverTooltip');
+                var tipImg = document.getElementById('hoverTooltipImg');
+                tipImg.src = zoneImages[zId];
+                document.getElementById('hoverTooltipLabel').innerText = '';
+if (zId === 'hospital' || zId === 'farm') { tip.style.width = '600px'; tip.style.maxWidth = '600px'; }
+                else { tip.style.width = '400px'; tip.style.maxWidth = '400px'; }
+                tip.style.display = 'block';
+                tip.style.left = '0px';
+                tip.style.top = '0px';
+                var wrapperRect = document.getElementById('mapWrapper').getBoundingClientRect();
+                var tipW = tip.offsetWidth;
+                var tipH = tip.offsetHeight;
+                tip.style.left = Math.max(0, (wrapperRect.width - tipW) / 2) + 'px';
+                tip.style.top = Math.max(0, (wrapperRect.height - tipH) / 2) + 'px';
+            });
+            zone.addEventListener('mouseleave', function() {
+                document.getElementById('hoverTooltip').style.display = 'none';
+            });
+        });
+
+        // Isotope card click
         isotopeCards.forEach(function(card) {
             card.addEventListener('click', function() {
-                if (matched[this.dataset.pair]) return;
+                if (matched[this.dataset.zone]) return;
                 if (selectedIsotope && selectedIsotope !== this) {
                     selectedIsotope.classList.remove('selected');
                 }
                 if (selectedIsotope === this) {
                     this.classList.remove('selected');
                     selectedIsotope = null;
+                    feedback.innerHTML = '';
                     return;
                 }
                 this.classList.add('selected');
                 selectedIsotope = this;
+                feedback.innerHTML = '<span style="color:#ffaa44;">已选中同位素，请点击地图上的目标区域</span>';
             });
         });
 
-        appCards.forEach(function(card) {
-            card.addEventListener('click', function() {
-                if (!selectedIsotope) {
-                    feedback.innerHTML = '<span style="color:#8acbff;">👆 请先选择一个同位素卡片</span>';
-                    return;
-                }
-                if (matched[this.dataset.pair]) return;
-                attemptMatch(selectedIsotope, this);
-                selectedIsotope = null;
-            });
-        });
-
-        // Drag-and-drop
+        // Drag and drop
         isotopeCards.forEach(function(card) {
             card.addEventListener('dragstart', function(e) {
-                e.dataTransfer.setData('text/plain', this.dataset.pair);
+                if (matched[this.dataset.zone]) return;
+                e.dataTransfer.setData('text/plain', this.dataset.zone);
                 e.dataTransfer.effectAllowed = 'move';
+                this.classList.add('dragging');
+            });
+            card.addEventListener('dragend', function(e) {
+                this.classList.remove('dragging');
             });
         });
-        appCards.forEach(function(card) {
-            card.addEventListener('dragover', function(e) {
+        mapZones.forEach(function(zone) {
+            zone.addEventListener('dragover', function(e) {
                 e.preventDefault();
                 e.dataTransfer.dropEffect = 'move';
+                if (!matched[this.dataset.zone]) this.classList.add('drag-hover');
             });
-            card.addEventListener('drop', function(e) {
+            zone.addEventListener('dragleave', function(e) {
+                this.classList.remove('drag-hover');
+            });
+            zone.addEventListener('drop', function(e) {
                 e.preventDefault();
-                var pairId = e.dataTransfer.getData('text/plain');
-                var sourceCard = document.querySelector('#isotopeColumn .isotope-card[data-pair="' + pairId + '"]');
-                if (sourceCard && !matched[pairId]) {
-                    attemptMatch(sourceCard, this);
+                this.classList.remove('drag-hover');
+                var isoZone = e.dataTransfer.getData('text/plain');
+                var sourceCard = document.querySelector('#isotopeTray .isotope-card[data-zone="' + isoZone + '"]');
+                if (sourceCard && !matched[this.dataset.zone]) {
+                    showAppImage(this.dataset.zone);
+                    attemptMatch(this.dataset.zone, sourceCard);
+                    if (selectedIsotope) { selectedIsotope.classList.remove('selected'); selectedIsotope = null; }
                 }
             });
         });
 
         // Reset
         document.getElementById('resetStep3Btn').addEventListener('click', function() {
-            matched = { i131: false, co60: false, p32: false, c14: false };
+            matched = { hospital:false, factory:false, farm:false, archeology:false };
             selectedIsotope = null;
-            step3CollectedReward = false;
+            stepCollectedReward = false;
             isotopeCards.forEach(function(c) {
-                c.classList.remove('matched-correct', 'matched-wrong', 'selected');
+                c.classList.remove('matched', 'matched-wrong', 'selected');
                 c.setAttribute('draggable', 'true');
             });
-            appCards.forEach(function(c) { c.classList.remove('matched-correct', 'matched-wrong'); });
+            mapZones.forEach(function(z) { z.classList.remove('matched', 'wrong-flash', 'drag-hover'); });
             progressDots.forEach(function(d) { d.classList.remove('done'); });
             feedback.innerHTML = '';
             var area = document.getElementById('cardCollectionArea_step3');
-            if (area) area.innerHTML = '<div style="color:#6c8b9e; font-size:0.8rem;">完成全部配对后获得卡牌</div>';
-            var popup = document.querySelector('.knowledge-popup');
-            if (popup) popup.remove();
+            if (area) area.innerHTML = '<div class="placeholder" style="color:#6c8b9e;font-size:0.8rem;">完成全部配对后获得卡牌</div>';
         });
     })();
     </script>
@@ -3028,43 +3326,7 @@ function showCardPreview(cardId) {
                         <div style="text-align:center; margin-top:6px; font-size:0.8rem; color:#6c8b9e;">💡 提示：寻找CT机架、观察窗、大门和墙体位置</div>
                     </div>
 
-                    <!-- 核电站防护识别（可缩放） -->
-                    <div class="step4-section" id="nuclearSection">
-                        <h5>☢️ 探索 · 核电站的多重屏障</h5>
-                        <p style="font-size:0.9rem; color:#b4d0ec; margin-bottom:8px;">点击图中核电站的<b>防护装置</b>，图片支持缩放查看细节。<b>发现后弹出防护卡牌。</b></p>
-                        <!-- 缩放工具栏 -->
-                        <div style="display:flex; gap:10px; align-items:center; justify-content:center; margin-bottom:10px; flex-wrap:wrap;">
-                            <button class="exp-btn" id="nuclearZoomIn" style="font-size:0.85rem; padding:5px 14px;">🔍 放大</button>
-                            <button class="exp-btn" id="nuclearZoomOut" style="font-size:0.85rem; padding:5px 14px;">🔎 缩小</button>
-                            <button class="exp-btn" id="nuclearZoomReset" style="font-size:0.85rem; padding:5px 14px;">🔄 重置</button>
-                            <span id="nuclearZoomLabel" style="color:#8acbff; font-size:0.85rem; min-width:50px;">100%</span>
-                        </div>
-                        <!-- 可缩放图片容器 -->
-                        <div class="zoomable-container" id="nuclearViewport" style="overflow:hidden; width:100%; height:620px; background:#050d14; border-radius:12px; border:1px solid #2d6a85; cursor:grab; position:relative;">
-                            <div id="nuclearWrapper" style="transform-origin:0 0; position:relative; display:inline-block;">
-                                <img src="核电站.png" id="nuclearImg" style="display:block; border-radius:12px;" alt="核电站示意图">
-                                <div style="position:absolute; top:0; left:0; width:100%; height:100%;" id="nuclearOverlay">
-                                    <!-- 热点1: 堆芯 -->
-                                    <div class="hotspot" id="nucHot1" data-id="nuc1" style="left:26%; top:72%;">
-                                        <div class="hotspot-pulse"></div>
-                                    </div>
-                                    <!-- 热点2: 压力容器 -->
-                                    <div class="hotspot" id="nucHot2" data-id="nuc2" style="left:20%; top:55%;">
-                                        <div class="hotspot-pulse"></div>
-                                    </div>
-                                    <!-- 热点3: 控制棒 -->
-                                    <div class="hotspot" id="nucHot3" data-id="nuc3" style="left:26%; top:64%;">
-                                        <div class="hotspot-pulse"></div>
-                                    </div>
-                                    <!-- 热点4: 安全壳 -->
-                                    <div class="hotspot" id="nucHot4" data-id="nuc4" style="left:26%; top:35%;">
-                                        <div class="hotspot-pulse"></div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div style="text-align:center; margin-top:6px; font-size:0.8rem; color:#6c8b9e;">🔍 滚轮缩放 | 拖拽平移 | 点击防护装置</div>
-                    </div>
+                    <!-- 核电站板块已移至备份文件 核电站板块备份.html -->
 
                     <!-- 子模块1：防护原则配对 -->
                     <div class="step4-section" id="protectionSection">
@@ -3418,175 +3680,9 @@ function showCardPreview(cardId) {
             });
         });
 
-        // ===== 核电站热点交互 + 缩放 =====
-        var nucFound = { nuc1:false, nuc2:false, nuc3:false, nuc4:false };
-        var nucMiniCollected = {};
-        var nucCardData = {
-            nuc1: { title:'第一道屏障·燃料芯块及包壳', desc:'铀-235吸收中子后发生裂变，释放能量及γ射线、中子射线。<br><br><strong>第一道屏障</strong>：燃料芯块及包壳（燃料棒），将放射性物质封闭在内部。', img:'barrier1.png' },
-            nuc2: { title:'第二道屏障·钢制压力容器', desc:'容器内部发生剧烈的链式反应，产生高能射线与裂变产物。<br><br><strong>第二道屏障</strong>：坚固的钢制压力容器，能承受高压并阻挡射线外泄。', img:'barrier2.png' },
-            nuc3: { title:'控制棒·镉棒吸收中子', desc:'中子是维持链式反应的"子弹"，若不控制会导致反应过快。<br><br><strong>调节方式</strong>：镉棒吸收中子的能力极强，通过插入深浅来控制反应功率。', img:null },
-            nuc4: { title:'第三道屏障·安全壳', desc:'防止极端情况下放射性物质扩散到环境。<br><br><strong>第三道屏障</strong>：厚达1-1.5米、内衬钢板的钢筋混凝土建筑物（安全壳），能屏蔽绝大部分射线。', img:'barrier3.png' }
-        };
-        var nucRewardGiven = false;
 
-        function showNuclearCard(data, cardId) {
-            var card = document.createElement('div');
-            card.className = 'physical-card';
-            card.style.left = ((window.innerWidth - 320) / 2) + 'px';
-            card.style.top = '20%';
-            var imgHtml = data.img ? '<img src="' + data.img + '" style="width:100%; max-width:260px; border-radius:10px; margin:10px 0; border:1px solid #d4af37;">' : '';
-            card.innerHTML = '<div style="display:inline-block;padding:3px 15px;background:#7b4fbf;color:white;border-radius:20px;font-size:0.8rem;margin-bottom:12px;">稀有卡牌</div>' +
-                '<div style="font-size:1.1rem; font-weight:bold; color:#8b5a2b; margin-bottom:8px;">' + data.title + '</div>' +
-                imgHtml +
-                '<div style="font-size:0.85rem; color:#5a4a2a; line-height:1.5; text-align:left; padding:0 8px;">' + data.desc + '</div>' +
-                '<div style="margin-top:14px; font-size:0.8rem; color:#b8860b;">✨ 点击收集 ✨</div>';
-            document.body.appendChild(card);
-            card.addEventListener('click', function(e) {
-                e.stopPropagation();
-                card.classList.add('collecting');
-                setTimeout(function() {
-                    card.remove();
-                    var area = document.getElementById('cardCollectionArea_step4');
-                    if (area) {
-                        if (area.innerHTML.indexOf('完成') !== -1) area.innerHTML = '';
-                        if (!nucMiniCollected[cardId]) {
-                            nucMiniCollected[cardId] = true;
-                            var mini = document.createElement('div');
-                            mini.className = 'mini-card';
-                            mini.innerHTML = '<div class="mini-symbol">☢️</div><div class="mini-name">' + data.title.split('·')[0] + '</div>';
-                            area.appendChild(mini);
-                        }
-                    }
-                    if (window.updateCardCollection) window.updateCardCollection(cardId);
-                }, 300);
-            });
-        }
+        // ===== 核电站板块已移至备份文件 核电站板块备份.html =====
 
-        function checkNucComplete() {
-            if (nucFound.nuc1 && nucFound.nuc2 && nucFound.nuc3 && nucFound.nuc4 && !nucRewardGiven) {
-                nucRewardGiven = true;
-                setTimeout(function() {
-                    var card = document.createElement('div');
-                    card.className = 'physical-card';
-                    card.style.left = ((window.innerWidth - 320) / 2) + 'px';
-                    card.style.top = '20%';
-                    card.innerHTML = '<div style="display:inline-block;padding:3px 15px;background:#7b4fbf;color:white;border-radius:20px;font-size:0.8rem;margin-bottom:12px;">稀有卡牌</div><div class="card-symbol">☢️</div><div class="card-name">核安防护员</div><div class="card-desc">识别核电站所有防护装置及其屏障</div><div style="margin-top:12px;font-size:0.8rem;color:#b8860b;">✨ 点击收集 ✨</div>';
-                    document.body.appendChild(card);
-                    card.addEventListener('click', function(e) {
-                        e.stopPropagation();
-                        card.classList.add('collecting');
-                        setTimeout(function() {
-                            card.remove();
-                            if (window.updateCardCollection) window.updateCardCollection('nuclear_guard');
-                        }, 300);
-                    });
-                }, 500);
-            }
-        }
-
-        // 核电站热点点击
-        var nucHotspots = document.querySelectorAll('#nuclearOverlay .hotspot');
-        var nucBadgesContainer = document.createElement('div');
-        nucBadgesContainer.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;';
-        var nuclearOverlay = document.getElementById('nuclearOverlay');
-        if (nuclearOverlay) nuclearOverlay.appendChild(nucBadgesContainer);
-
-        nucHotspots.forEach(function(hs) {
-            hs.addEventListener('click', function(e) {
-                e.stopPropagation();
-                var id = this.getAttribute('data-id');
-                if (!nucFound[id]) {
-                    nucFound[id] = true;
-                    this.classList.add('found');
-                    placeRadBadge(nucBadgesContainer, this);
-                }
-                showNuclearCard(nucCardData[id], id);
-                checkNucComplete();
-            });
-        });
-
-        // ===== 核电站图片缩放 =====
-        (function() {
-            var viewport = document.getElementById('nuclearViewport');
-            var wrapper = document.getElementById('nuclearWrapper');
-            var img = document.getElementById('nuclearImg');
-            var zoomLabel = document.getElementById('nuclearZoomLabel');
-            if (!viewport || !wrapper || !img) return;
-
-            var scale = 1;
-            var tx = 0, ty = 0;
-            var isDragging = false;
-            var dragStartX = 0, dragStartY = 0;
-            var dragTx = 0, dragTy = 0;
-            var minScale = 1, maxScale = 3, stepScale = 0.25;
-
-            function applyTransform() {
-                wrapper.style.transform = 'translate(' + tx + 'px, ' + ty + 'px) scale(' + scale + ')';
-                zoomLabel.innerText = Math.round(scale * 100) + '%';
-            }
-
-            function resetZoom() {
-                scale = 1; tx = 0; ty = 0;
-                applyTransform();
-                viewport.style.cursor = 'grab';
-            }
-            window.nuclearResetZoom = resetZoom;
-
-            document.getElementById('nuclearZoomIn').addEventListener('click', function() {
-                scale = Math.min(maxScale, scale + stepScale);
-                applyTransform();
-                viewport.style.cursor = scale > 1 ? 'grab' : 'default';
-            });
-            document.getElementById('nuclearZoomOut').addEventListener('click', function() {
-                scale = Math.max(minScale, scale - stepScale);
-                if (scale <= 1) { tx = 0; ty = 0; }
-                applyTransform();
-                viewport.style.cursor = scale > 1 ? 'grab' : 'default';
-            });
-            document.getElementById('nuclearZoomReset').addEventListener('click', resetZoom);
-
-            viewport.addEventListener('wheel', function(e) {
-                e.preventDefault();
-                var rect = viewport.getBoundingClientRect();
-                var mx = e.clientX - rect.left;
-                var my = e.clientY - rect.top;
-                var oldScale = scale;
-                if (e.deltaY < 0) scale = Math.min(maxScale, scale + stepScale);
-                else scale = Math.max(minScale, scale - stepScale);
-                if (scale <= 1) { tx = 0; ty = 0; }
-                else {
-                    tx = mx - (mx - tx) * (scale / oldScale);
-                    ty = my - (my - ty) * (scale / oldScale);
-                }
-                applyTransform();
-                viewport.style.cursor = scale > 1 ? 'grab' : 'default';
-            });
-
-            viewport.addEventListener('mousedown', function(e) {
-                if (scale <= 1) return;
-                isDragging = true;
-                dragStartX = e.clientX; dragStartY = e.clientY;
-                dragTx = tx; dragTy = ty;
-                viewport.classList.add('grabbing');
-                e.preventDefault();
-            });
-            window.addEventListener('mousemove', function(e) {
-                if (!isDragging) return;
-                tx = dragTx + (e.clientX - dragStartX);
-                ty = dragTy + (e.clientY - dragStartY);
-                applyTransform();
-            });
-            window.addEventListener('mouseup', function() {
-                if (isDragging) { isDragging = false; viewport.classList.remove('grabbing'); }
-            });
-
-            // 初始图片加载后自适应视口
-            if (img.complete) { fitImage(); } else { img.onload = fitImage; }
-            function fitImage() {
-                img.style.width = '100%';
-                img.style.height = 'auto';
-            }
-        })();
 
         // ===== 防护原则配对 =====
         var principleMapper = { time: '缩短时间', distance: '增大距离', shield: '使用屏蔽' };
@@ -3706,16 +3802,6 @@ function showCardPreview(cardId) {
             var ctHots = document.querySelectorAll('#ctOverlay .hotspot');
             ctHots.forEach(function(h) { h.classList.remove('found'); });
 
-            // 重置核电站模块
-            nucFound = { nuc1:false, nuc2:false, nuc3:false, nuc4:false };
-            nucRewardGiven = false;
-            nucMiniCollected = {};
-            if (nucBadgesContainer) nucBadgesContainer.innerHTML = '';
-            var nucHots = document.querySelectorAll('#nuclearOverlay .hotspot');
-            nucHots.forEach(function(h) { h.classList.remove('found'); });
-            // 重置核电站缩放
-            if (typeof window.nuclearResetZoom === 'function') window.nuclearResetZoom();
-
             var area = document.getElementById('cardCollectionArea_step4');
             if (area) area.innerHTML = '<div style="color:#6c8b9e; font-size:0.8rem;">完成防护原则配对后获得卡牌</div>';
         });
@@ -3816,7 +3902,7 @@ function showCardPreview(cardId) {
                       • 工业：钴-60 γ射线探伤，检测金属内部缺陷。<br>
                       • 农业/示踪：磷-32追踪肥料吸收路径。<br>
                       • 考古：碳-14半衰期5730年，测定文物年代。<br>
-                      📊 即将加入：半衰期滑块模拟 + 应用场景互动。</p>`,
+                      🗺️ 在地图上点击区域查看应用图片，拖拽同位素到正确的场景完成配对。</p>`,
                 '3': `<p>🛡️ <strong>辐射安全与防护法则</strong><br>
                       ✔ 外照射防护三原则：<br>
                        1. 缩短受照时间<br>
@@ -3860,7 +3946,7 @@ function showCardPreview(cardId) {
                 if (consoleEl) consoleEl.style.flex = '';
             }
         }
-        
+
         // 绑定顶部流程点击事件
         flowSteps.forEach(step => {
             step.addEventListener('click', () => {
@@ -3916,11 +4002,10 @@ function showCardPreview(cardId) {
             ct3: 'rare',
             ct4: 'rare',
             ct_expert: 'legend',
-            nuc1: 'rare',
-            nuc2: 'rare',
-            nuc3: 'rare',
-            nuc4: 'rare',
-            nuclear_guard: 'legend'
+            hospital_card: 'rare',
+            factory_card: 'rare',
+            farm_card: 'rare',
+            archeology_card: 'rare'
         };
         
         // 卡牌显示名称
@@ -3942,11 +4027,10 @@ function showCardPreview(cardId) {
             ct3: '机房大门·穿透性辐射',
             ct4: '机房墙体·屏蔽防护',
             ct_expert: 'CT防护专家',
-            nuc1: '第一道屏障·燃料芯块及包壳',
-            nuc2: '第二道屏障·钢制压力容器',
-            nuc3: '控制棒·镉棒吸收中子',
-            nuc4: '第三道屏障·安全壳',
-            nuclear_guard: '核安防护员'
+            hospital_card: '碘-131 · 医疗应用',
+            factory_card: '钴-60 · 工业探伤',
+            farm_card: '磷-32 · 农业示踪',
+            archeology_card: '碳-14 · 考古定年'
         };
         
         // 卡牌符号
@@ -3968,11 +4052,10 @@ function showCardPreview(cardId) {
             ct3: '🚪',
             ct4: '🧱',
             ct_expert: '🏥',
-            nuc1: '⚡',
-            nuc2: '🛡️',
-            nuc3: '⚙️',
-            nuc4: '🏗️',
-            nuclear_guard: '☢️'
+            hospital_card: '💊',
+            factory_card: '🏭',
+            farm_card: '🌾',
+            archeology_card: '🏺'
         };
         
         // 卡牌描述
@@ -3994,11 +4077,10 @@ function showCardPreview(cardId) {
             ct3: '铅防护门，门内衬有铅板，确保密封性',
             ct4: '厚重混凝土或内嵌铅板墙体，利用距离衰减',
             ct_expert: '识别CT室内所有辐射源及防护措施',
-            nuc1: '燃料芯块及包壳将放射性物质封闭在内部',
-            nuc2: '坚固钢制压力容器承受高压并阻挡射线外泄',
-            nuc3: '镉棒吸收中子，通过插入深浅控制反应功率',
-            nuc4: '厚达1-1.5米钢筋混凝土安全壳屏蔽绝大部分射线',
-            nuclear_guard: '识别核电站所有防护装置及其屏障'
+            hospital_card: 'I-131发射β射线，被甲状腺吸收，用于治疗甲亢和甲状腺癌',
+            factory_card: 'Co-60发射强γ射线，穿透金属检测焊缝和管道内部缺陷',
+            farm_card: 'P-32作为示踪原子加入肥料，追踪磷元素在植物体内分布',
+            archeology_card: 'C-14半衰期5730年，通过测量剩余量推算文物年代'
         };
         
         // 全局卡牌收集状态
@@ -4020,11 +4102,10 @@ function showCardPreview(cardId) {
             ct3: false,
             ct4: false,
             ct_expert: false,
-            nuc1: false,
-            nuc2: false,
-            nuc3: false,
-            nuc4: false,
-            nuclear_guard: false
+            hospital_card: false,
+            factory_card: false,
+            farm_card: false,
+            archeology_card: false
         };
 
         // 从 step1Exp 和 step2Exp 同步卡牌状态
@@ -4046,7 +4127,7 @@ function showCardAlbum() {
     overlay.className = 'album-overlay';
     
     let cardsHtml = '';
-    const cardOrder = ['protium', 'deuterium', 'tritium', 'knowledge', 'reaction1', 'positron', 'reaction2', 'neutrino', 'discovery', 'heritage', 'application_expert', 'protection_guard', 'ct1', 'ct2', 'ct3', 'ct4', 'ct_expert', 'nuc1', 'nuc2', 'nuc3', 'nuc4', 'nuclear_guard'];
+    const cardOrder = ['protium', 'deuterium', 'tritium', 'knowledge', 'reaction1', 'positron', 'reaction2', 'neutrino', 'discovery', 'heritage', 'application_expert', 'protection_guard', 'ct1', 'ct2', 'ct3', 'ct4', 'ct_expert', 'hospital_card', 'factory_card', 'farm_card', 'archeology_card'];
     
     cardOrder.forEach(cardId => {
         const isObtained = globalCollectedCards[cardId];
@@ -4077,7 +4158,7 @@ function showCardAlbum() {
                 ${cardsHtml}
             </div>
             <div style="margin-top: 20px; text-align: center; font-size: 0.8rem; color: #88aaff;">
-                共获得 ${obtainedCount} / 22 张卡牌
+                共获得 ${obtainedCount} / ${cardOrder.length} 张卡牌
             </div>
         </div>
     `;
