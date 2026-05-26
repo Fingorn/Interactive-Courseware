@@ -2578,7 +2578,7 @@ function showCardPreview(cardId) {
                 addLog('推导1完成：⁴₂He + ²⁷₁₃Al → ³⁰₁₅P + ¹₀n', true);
                 // 显示推导2
                 document.getElementById('derive2').style.display = 'flex';
-                if (window.switchSubSlide) window.switchSubSlide('step2', 4);
+                if (window.switchSubSlide) window.switchSubSlide('step2', 5);
                 setTimeout(function() { drawTrack(); drawDeriveMiniCurve(2); }, 200);
             } else {
                 fb.innerHTML = '<span style="color:#f44336;">❌ 不对，检查质量数(上标)、质子数(下标)和元素符号</span>';
@@ -2602,7 +2602,7 @@ function showCardPreview(cardId) {
                     allBtns.forEach(function(b) { b.disabled = true; });
                     showStep2Card('positron');
                     document.getElementById('derive3').style.display = 'flex';
-                    if (window.switchSubSlide) window.switchSubSlide('step2', 5);
+                    if (window.switchSubSlide) window.switchSubSlide('step2', 6);
                     drawDeriveMiniCurve(3);
                     addLog('推导2完成：测量荷质比|e/m|与电子相同，但偏转方向相反 → 正电子(e⁺)。', true);
                 } else {
@@ -2633,7 +2633,7 @@ function showCardPreview(cardId) {
                 showStep2Card('reaction2');
                 addLog('推导3完成：³⁰₁₅P → ³⁰₁₄Si + e⁺ + ν', true);
                 document.getElementById('summaryZone').style.display = 'block';
-                if (window.switchSubSlide) window.switchSubSlide('step2', 6);
+                if (window.switchSubSlide) window.switchSubSlide('step2', 7);
                 expState = 'complete';
                 document.getElementById('expHint').innerText = '🎉 恭喜！你已重现人工放射性的发现过程！';
             } else {
@@ -4448,6 +4448,7 @@ function showCardAlbum() {
 
                 var archiveView = document.getElementById('archiveView');
                 var experimentView = document.getElementById('experimentView');
+                var deriveZone = document.getElementById('deriveZone');
                 var derive1 = document.getElementById('derive1');
                 var derive2 = document.getElementById('derive2');
                 var derive3 = document.getElementById('derive3');
@@ -4456,13 +4457,19 @@ function showCardAlbum() {
 
                 if (!archiveView || !experimentView) return;
 
+                // 从deriveZone中提取"已知事实"div（中子存在的推导，deriveZone的第一个子元素）
+                var knownFacts = null;
+                if (deriveZone && deriveZone.firstElementChild) {
+                        knownFacts = deriveZone.firstElementChild;
+                        stepEl.appendChild(knownFacts);
+                }
+
                 // 从嵌套中提取子模块到stepEl级别
                 if (derive1) stepEl.appendChild(derive1);
                 if (derive2) stepEl.appendChild(derive2);
                 if (derive3) stepEl.appendChild(derive3);
                 if (summaryZone) stepEl.appendChild(summaryZone);
                 if (cardColZone) stepEl.appendChild(cardColZone);
-                var deriveZone = document.getElementById('deriveZone');
                 if (deriveZone) deriveZone.remove();
 
                 var container = document.createElement('div');
@@ -4470,12 +4477,13 @@ function showCardAlbum() {
                 container.style.width = '100%';
 
                 var pages = [
-                        [archiveView],
-                        [experimentView],
-                        [derive1],
-                        [derive2],
-                        [derive3],
-                        [summaryZone, cardColZone].filter(Boolean)
+                        [archiveView],                             // 页1: 档案
+                        [experimentView],                           // 页2: 实验
+                        [knownFacts],                               // 页3: 中子存在的推导
+                        [derive1],                                  // 页4: 推导1
+                        [derive2],                                  // 页5: 推导2
+                        [derive3],                                  // 页6: 推导3
+                        [summaryZone, cardColZone].filter(Boolean)  // 页7: 总结+卡牌
                 ];
 
                 for (var p = 0; p < pages.length; p++) {
@@ -4492,7 +4500,7 @@ function showCardAlbum() {
                 if (derive3) derive3.style.display = 'none';
                 if (summaryZone) summaryZone.style.display = 'none';
 
-                finishSlides('step2', container, 6);
+                finishSlides('step2', container, 7);
         })();
 
         // ===== Step 3: 4页（视频→射线识别→CT室→防护配对） =====
