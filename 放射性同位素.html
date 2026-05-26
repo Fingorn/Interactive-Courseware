@@ -235,6 +235,7 @@
         .exp-container {
             display: none;
             animation: fadeContent 0.25s ease;
+            position: relative;
         }
 
         .exp-container.active-exp {
@@ -250,9 +251,10 @@
         .sub-slide { display: none; }
         .sub-slide.active { display: block; animation: fadeContent 0.3s ease; }
         .sub-nav-bar {
-            display: flex; align-items: center; justify-content: center; gap: 16px;
-            padding: 10px 0; margin-top: 10px;
-            border-top: 1px solid #1a3a4a;
+            position: absolute; top: 8px; right: 12px; z-index: 10;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            padding: 4px 10px;
+            background: rgba(10,15,26,0.85); border-radius: 20px;
         }
         .sub-nav-btn {
             background: #0f2535; border: 1px solid #2d6a85; color: #8acbff;
@@ -366,7 +368,7 @@
  <!-- 步骤1：同位素鉴定所（增强交互版） -->
 <div id="step1Exp" class="exp-container active-exp" style="color: white; font-family: sans-serif;">
     <div style="background: #0e1729cc; border-radius: 1.8rem; padding: 24px;">
-        <h4 style="margin-bottom: 16px; font-size: 1.6rem;">🧬 任务 1 · 同位素鉴定所</h4>
+        <h4 style="margin-bottom: 16px; font-size: 1.6rem; padding-right: 280px;">🧬 任务 1 · 同位素鉴定所</h4>
         <p style="margin-bottom: 24px; font-size: 1.2rem;">质子数相同（均为1），中子数不同 → 氢的同位素家族</p>
         
         <!-- 三栏布局 -->
@@ -2547,7 +2549,6 @@ function showCardPreview(cardId) {
                 document.getElementById('expHint').innerText = '实验完成！请完成下方的推导任务 →';
                 addLog('实验记录：铝箔被α粒子轰击后，产生了某种新的放射性物质，它会自行衰变。', true);
                 drawDeriveMiniCurve(1);
-                if (window.switchSubSlide) window.switchSubSlide('step2', 3);
             }, 3000);
         });
 
@@ -2578,7 +2579,6 @@ function showCardPreview(cardId) {
                 addLog('推导1完成：⁴₂He + ²⁷₁₃Al → ³⁰₁₅P + ¹₀n', true);
                 // 显示推导2
                 document.getElementById('derive2').style.display = 'flex';
-                if (window.switchSubSlide) window.switchSubSlide('step2', 5);
                 setTimeout(function() { drawTrack(); drawDeriveMiniCurve(2); }, 200);
             } else {
                 fb.innerHTML = '<span style="color:#f44336;">❌ 不对，检查质量数(上标)、质子数(下标)和元素符号</span>';
@@ -2602,7 +2602,6 @@ function showCardPreview(cardId) {
                     allBtns.forEach(function(b) { b.disabled = true; });
                     showStep2Card('positron');
                     document.getElementById('derive3').style.display = 'flex';
-                    if (window.switchSubSlide) window.switchSubSlide('step2', 6);
                     drawDeriveMiniCurve(3);
                     addLog('推导2完成：测量荷质比|e/m|与电子相同，但偏转方向相反 → 正电子(e⁺)。', true);
                 } else {
@@ -2633,7 +2632,6 @@ function showCardPreview(cardId) {
                 showStep2Card('reaction2');
                 addLog('推导3完成：³⁰₁₅P → ³⁰₁₄Si + e⁺ + ν', true);
                 document.getElementById('summaryZone').style.display = 'block';
-                if (window.switchSubSlide) window.switchSubSlide('step2', 7);
                 expState = 'complete';
                 document.getElementById('expHint').innerText = '🎉 恭喜！你已重现人工放射性的发现过程！';
             } else {
@@ -2761,7 +2759,7 @@ function showCardPreview(cardId) {
                         .knowledge-popup button { background: #d4af37; border: none; padding: 8px 24px; border-radius: 30px; cursor: pointer; font-weight: bold; margin-top: 15px; }
                     </style>
 
-                    <h4 style="font-size:1.5rem; margin-bottom:8px;">⚙️ 射线应用工坊 · 探索地图</h4>
+                    <h4 style="font-size:1.5rem; margin-bottom:8px; padding-right:280px;">⚙️ 射线应用工坊 · 探索地图</h4>
                     <p style="color:#b4d0ec; font-size:0.95rem; margin-bottom:15px;">
                         点击地图上的区域查看应用图片，然后将下方同位素拖拽到正确的地图位置完成配对
                     </p>
@@ -3252,7 +3250,7 @@ if (zId === 'hospital' || zId === 'farm') { tip.style.width = '600px'; tip.style
                         .zoomable-container.grabbing { cursor:grabbing; }
                     </style>
 
-                    <h4 style="font-size:1.5rem; margin-bottom:15px;">🛡️ 射线的危害及防护</h4>
+                    <h4 style="font-size:1.5rem; margin-bottom:15px; padding-right:280px;">🛡️ 射线的危害及防护</h4>
 
                     <!-- 视频/图片入口 -->
                     <div style="display:flex; gap:16px; margin-bottom:20px;">
@@ -4410,7 +4408,7 @@ function showCardAlbum() {
                 if (!stepEl) return;
                 stepEl.appendChild(container);
                 var nav = makeNavBar(stepId, total);
-                stepEl.appendChild(nav);
+                stepEl.insertBefore(nav, stepEl.firstChild);
                 var pb = document.getElementById('subNavPrev_' + stepId);
                 var nb = document.getElementById('subNavNext_' + stepId);
                 if (pb) pb.addEventListener('click', function() { prevSubSlide(stepId); });
