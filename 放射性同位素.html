@@ -2512,7 +2512,6 @@ function showCardPreview(cardId) {
             // 从245跳到1890
             animateCPM(1890, 360, function() {
                 addLog('实验2：放入铝箔。盖革计数器瞬间跳至 1890 cpm！', true);
-                document.getElementById('expTipArea').innerHTML = '<strong>观察：</strong>放入铝箔后计数大幅增加（1890 cpm），说明α粒子与铝核发生了反应，产生了<strong style="color:#ffaa44;">新的辐射</strong>。';
                 // 然后缓慢降到1500
                 setTimeout(function() {
                     animateCPM(1500, 1350, function() {
@@ -2549,7 +2548,6 @@ function showCardPreview(cardId) {
             // 3秒后显示推导区
             setTimeout(function() {
                 var d1 = document.getElementById('derive1'); if (d1) d1.style.display = 'flex';
-                document.getElementById('expHint').innerText = '实验完成！请完成下方的推导任务 →';
                 addLog('实验记录：铝箔被α粒子轰击后，产生了某种新的放射性物质，它会自行衰变。', true);
                 drawDeriveMiniCurve(1);
             }, 3000);
