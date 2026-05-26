@@ -246,6 +246,30 @@
             to { opacity: 1; transform: translateY(0);}
         }
 
+        /* 子模块翻页系统 */
+        .sub-slide { display: none; }
+        .sub-slide.active { display: block; animation: fadeContent 0.3s ease; }
+        .sub-nav-bar {
+            display: flex; align-items: center; justify-content: center; gap: 16px;
+            padding: 10px 0; margin-top: 10px;
+            border-top: 1px solid #1a3a4a;
+        }
+        .sub-nav-btn {
+            background: #0f2535; border: 1px solid #2d6a85; color: #8acbff;
+            padding: 6px 18px; border-radius: 20px; cursor: pointer;
+            font-size: 0.85rem; transition: all 0.2s;
+        }
+        .sub-nav-btn:hover:not(:disabled) { border-color: #5fd9ff; color: #0ef; }
+        .sub-nav-btn:disabled { opacity: 0.35; cursor: default; }
+        .sub-nav-dots { display: flex; gap: 6px; }
+        .sub-nav-dot {
+            width: 10px; height: 10px; border-radius: 50%;
+            background: #2a5570; transition: all 0.3s;
+        }
+        .sub-nav-dot.active { background: #0ef; box-shadow: 0 0 8px rgba(0,238,255,0.5); }
+        .sub-nav-dot.done { background: #4caf50; }
+        .sub-nav-info { color: #8acbff; font-size: 0.8rem; min-width: 40px; text-align: center; }
+
         /* 占位卡片样式 - 轻量简洁 */
         .placeholder-lab {
             background: #071e2d60;
@@ -1540,7 +1564,7 @@ function showCardPreview(cardId) {
     </div>
 
     <!-- ===== 实验交互视图 ===== -->
-    <div id="experimentView" style="display:none; color: white;">
+    <div id="experimentView" style="color: white;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 15px;">
             <h4 style="font-size:1.5rem; margin:0;">🧪 重现 · α粒子轰击铝箔实验</h4>
             <button id="backToArchiveBtn" style="background:#3a2a1a; border:1px solid #8b5a2b; color:#e8c88a; padding:6px 16px; border-radius:20px; cursor:pointer; font-size:0.8rem;">📁 返回档案</button>
@@ -1748,13 +1772,12 @@ function showCardPreview(cardId) {
         }
 
         function showExperiment() {
-            archiveView.style.display = 'none';
             experimentView.style.display = 'block';
             initExperiment();
+            if (window.switchSubSlide) window.switchSubSlide('step2', 2);
         }
         function showArchive() {
-            experimentView.style.display = 'none';
-            archiveView.style.display = 'block';
+            if (window.switchSubSlide) window.switchSubSlide('step2', 1);
         }
 
         if (enterBtn) enterBtn.addEventListener('click', showExperiment);
@@ -2307,11 +2330,10 @@ function showCardPreview(cardId) {
             document.getElementById('alphaSourceIcon').classList.remove('active', 'removed');
             document.getElementById('aluFoilIcon').classList.remove('active');
             document.getElementById('aluFoilIcon').style.opacity = '0.4';
-            document.getElementById('deriveZone').style.display = 'none';
-            document.getElementById('summaryZone').style.display = 'none';
-            // 只重置derive2和derive3，derive1是默认可见的第一个任务
-            document.getElementById('derive2').style.display = 'none';
-            document.getElementById('derive3').style.display = 'none';
+            var d1 = document.getElementById('derive1'); if (d1) d1.style.display = 'none';
+            var sz = document.getElementById('summaryZone'); if (sz) sz.style.display = 'none';
+            var d2 = document.getElementById('derive2'); if (d2) d2.style.display = 'none';
+            var d3 = document.getElementById('derive3'); if (d3) d3.style.display = 'none';
             // reset equation inputs — preserve nuclide classes, only remove state
             var eqInputs = document.querySelectorAll('.eq-input');
             eqInputs.forEach(function(inp) { inp.value = ''; inp.classList.remove('correct', 'wrong'); });
@@ -2521,10 +2543,11 @@ function showCardPreview(cardId) {
 
             // 3秒后显示推导区
             setTimeout(function() {
-                document.getElementById('deriveZone').style.display = 'block';
+                var d1 = document.getElementById('derive1'); if (d1) d1.style.display = 'flex';
                 document.getElementById('expHint').innerText = '实验完成！请完成下方的推导任务 →';
                 addLog('实验记录：铝箔被α粒子轰击后，产生了某种新的放射性物质，它会自行衰变。', true);
                 drawDeriveMiniCurve(1);
+                if (window.switchSubSlide) window.switchSubSlide('step2', 3);
             }, 3000);
         });
 
@@ -2555,6 +2578,7 @@ function showCardPreview(cardId) {
                 addLog('推导1完成：⁴₂He + ²⁷₁₃Al → ³⁰₁₅P + ¹₀n', true);
                 // 显示推导2
                 document.getElementById('derive2').style.display = 'flex';
+                if (window.switchSubSlide) window.switchSubSlide('step2', 4);
                 setTimeout(function() { drawTrack(); drawDeriveMiniCurve(2); }, 200);
             } else {
                 fb.innerHTML = '<span style="color:#f44336;">❌ 不对，检查质量数(上标)、质子数(下标)和元素符号</span>';
@@ -2578,6 +2602,7 @@ function showCardPreview(cardId) {
                     allBtns.forEach(function(b) { b.disabled = true; });
                     showStep2Card('positron');
                     document.getElementById('derive3').style.display = 'flex';
+                    if (window.switchSubSlide) window.switchSubSlide('step2', 5);
                     drawDeriveMiniCurve(3);
                     addLog('推导2完成：测量荷质比|e/m|与电子相同，但偏转方向相反 → 正电子(e⁺)。', true);
                 } else {
@@ -2608,6 +2633,7 @@ function showCardPreview(cardId) {
                 showStep2Card('reaction2');
                 addLog('推导3完成：³⁰₁₅P → ³⁰₁₄Si + e⁺ + ν', true);
                 document.getElementById('summaryZone').style.display = 'block';
+                if (window.switchSubSlide) window.switchSubSlide('step2', 6);
                 expState = 'complete';
                 document.getElementById('expHint').innerText = '🎉 恭喜！你已重现人工放射性的发现过程！';
             } else {
@@ -3947,6 +3973,79 @@ if (zId === 'hospital' || zId === 'farm') { tip.style.width = '600px'; tip.style
             }
         }
 
+        // ========= 子模块翻页系统 =========
+        var subSlideStates = {}; // { 'step2': {current:1, total:6, visited:[1]} }
+
+        function initSubSlides(stepId, totalSlides) {
+            subSlideStates[stepId] = { current: 1, total: totalSlides, visited: [1] };
+            switchSubSlide(stepId, 1);
+        }
+
+        function switchSubSlide(stepId, pageNum) {
+            var state = subSlideStates[stepId];
+            if (!state) return;
+            if (pageNum < 1 || pageNum > state.total) return;
+            state.current = pageNum;
+            if (state.visited.indexOf(pageNum) === -1) state.visited.push(pageNum);
+
+            // hide all slides in this step
+            var container = document.getElementById('subSlides_' + stepId);
+            if (!container) return;
+            var slides = container.querySelectorAll('.sub-slide');
+            slides.forEach(function(s) { s.classList.remove('active'); });
+            var target = document.getElementById('subSlide_' + stepId + '_' + pageNum);
+            if (target) target.classList.add('active');
+
+            updateSubNavBar(stepId);
+        }
+
+        function nextSubSlide(stepId) {
+            var state = subSlideStates[stepId];
+            if (!state) return;
+            switchSubSlide(stepId, state.current + 1);
+        }
+
+        function prevSubSlide(stepId) {
+            var state = subSlideStates[stepId];
+            if (!state) return;
+            switchSubSlide(stepId, state.current - 1);
+        }
+
+        function updateSubNavBar(stepId) {
+            var state = subSlideStates[stepId];
+            if (!state) return;
+            var prevBtn = document.getElementById('subNavPrev_' + stepId);
+            var nextBtn = document.getElementById('subNavNext_' + stepId);
+            var dotsEl = document.getElementById('subNavDots_' + stepId);
+            var infoEl = document.getElementById('subNavInfo_' + stepId);
+            if (prevBtn) prevBtn.disabled = (state.current <= 1);
+            if (nextBtn) nextBtn.disabled = (state.current >= state.total);
+            if (infoEl) infoEl.innerText = state.current + ' / ' + state.total;
+            if (dotsEl) {
+                var html = '';
+                for (var i = 1; i <= state.total; i++) {
+                    var cls = 'sub-nav-dot';
+                    if (i === state.current) cls += ' active';
+                    else if (state.visited.indexOf(i) !== -1) cls += ' done';
+                    html += '<span class="' + cls + '"></span>';
+                }
+                dotsEl.innerHTML = html;
+            }
+        }
+
+        // 暴露到全局供Step 2的IIFE调用
+        window.switchSubSlide = switchSubSlide;
+        window.nextSubSlide = nextSubSlide;
+        window.prevSubSlide = prevSubSlide;
+
+        // 绑定翻页按钮事件(4个step通用)
+        ['step1','step2','step3','step4'].forEach(function(sid) {
+            var prevBtn = document.getElementById('subNavPrev_' + sid);
+            var nextBtn = document.getElementById('subNavNext_' + sid);
+            if (prevBtn) prevBtn.addEventListener('click', function() { prevSubSlide(sid); });
+            if (nextBtn) nextBtn.addEventListener('click', function() { nextSubSlide(sid); });
+        });
+
         // 绑定顶部流程点击事件
         flowSteps.forEach(step => {
             step.addEventListener('click', () => {
@@ -4286,6 +4385,161 @@ function showCardAlbum() {
             cardAlbumBtn.onclick = showCardAlbum;
         }
         
+        // ========= 子模块翻页系统初始化 =========
+
+        // 辅助函数
+        function makeSlide(stepId, pageNum, active) {
+                var s = document.createElement('div');
+                s.className = 'sub-slide' + (active ? ' active' : '');
+                s.id = 'subSlide_' + stepId + '_' + pageNum;
+                return s;
+        }
+
+        function makeNavBar(stepId, total) {
+                var n = document.createElement('div');
+                n.className = 'sub-nav-bar';
+                n.innerHTML = '<button class="sub-nav-btn" id="subNavPrev_' + stepId + '">◀ 上一页</button>' +
+                        '<span class="sub-nav-dots" id="subNavDots_' + stepId + '"></span>' +
+                        '<span class="sub-nav-info" id="subNavInfo_' + stepId + '">1 / ' + total + '</span>' +
+                        '<button class="sub-nav-btn" id="subNavNext_' + stepId + '">下一页 ▶</button>';
+                return n;
+        }
+
+        function finishSlides(stepId, container, total) {
+                var stepEl = document.getElementById(stepId + 'Exp');
+                if (!stepEl) return;
+                stepEl.appendChild(container);
+                var nav = makeNavBar(stepId, total);
+                stepEl.appendChild(nav);
+                var pb = document.getElementById('subNavPrev_' + stepId);
+                var nb = document.getElementById('subNavNext_' + stepId);
+                if (pb) pb.addEventListener('click', function() { prevSubSlide(stepId); });
+                if (nb) nb.addEventListener('click', function() { nextSubSlide(stepId); });
+                initSubSlides(stepId, total);
+        }
+
+        function getStepChildren(stepEl) {
+                var kids = [];
+                for (var i = 0; i < stepEl.children.length; i++) {
+                        var c = stepEl.children[i];
+                        if (c.tagName !== 'STYLE' && !c.classList.contains('sub-nav-bar')) kids.push(c);
+                }
+                return kids;
+        }
+
+        // ===== Step 1: 1页（完整组装交互） =====
+        (function() {
+                var stepEl = document.getElementById('step1Exp');
+                if (!stepEl) return;
+                var container = document.createElement('div');
+                container.id = 'subSlides_step1';
+                container.style.width = '100%';
+                var page = makeSlide('step1', 1, true);
+                var kids = getStepChildren(stepEl);
+                for (var i = 0; i < kids.length; i++) page.appendChild(kids[i]);
+                container.appendChild(page);
+                finishSlides('step1', container, 1);
+        })();
+
+        // ===== Step 2: 6页（档案→实验→推导1→推导2→推导3→总结） =====
+        (function() {
+                var stepEl = document.getElementById('step2Exp');
+                if (!stepEl) return;
+
+                var archiveView = document.getElementById('archiveView');
+                var experimentView = document.getElementById('experimentView');
+                var derive1 = document.getElementById('derive1');
+                var derive2 = document.getElementById('derive2');
+                var derive3 = document.getElementById('derive3');
+                var summaryZone = document.getElementById('summaryZone');
+                var cardColZone = document.getElementById('cardCollectionZone_step2');
+
+                if (!archiveView || !experimentView) return;
+
+                // 从嵌套中提取子模块到stepEl级别
+                if (derive1) stepEl.appendChild(derive1);
+                if (derive2) stepEl.appendChild(derive2);
+                if (derive3) stepEl.appendChild(derive3);
+                if (summaryZone) stepEl.appendChild(summaryZone);
+                if (cardColZone) stepEl.appendChild(cardColZone);
+                var deriveZone = document.getElementById('deriveZone');
+                if (deriveZone) deriveZone.remove();
+
+                var container = document.createElement('div');
+                container.id = 'subSlides_step2';
+                container.style.width = '100%';
+
+                var pages = [
+                        [archiveView],
+                        [experimentView],
+                        [derive1],
+                        [derive2],
+                        [derive3],
+                        [summaryZone, cardColZone].filter(Boolean)
+                ];
+
+                for (var p = 0; p < pages.length; p++) {
+                        var slide = makeSlide('step2', p + 1, p === 0);
+                        for (var e = 0; e < pages[p].length; e++) {
+                                if (pages[p][e]) slide.appendChild(pages[p][e]);
+                        }
+                        container.appendChild(slide);
+                }
+
+                // 初始显示状态：derive1默认可见（有.visible类），其余隐藏
+                if (derive1) derive1.style.display = 'flex';
+                if (derive2) derive2.style.display = 'none';
+                if (derive3) derive3.style.display = 'none';
+                if (summaryZone) summaryZone.style.display = 'none';
+
+                finishSlides('step2', container, 6);
+        })();
+
+        // ===== Step 3: 4页（视频→射线识别→CT室→防护配对） =====
+        (function() {
+                var stepEl = document.getElementById('step3Exp');
+                if (!stepEl) return;
+
+                var kids = getStepChildren(stepEl);
+                var container = document.createElement('div');
+                container.id = 'subSlides_step3';
+                container.style.width = '100%';
+
+                var pages = [[], [], [], []];
+                var cur = 0;
+                for (var i = 0; i < kids.length; i++) {
+                        var kid = kids[i];
+                        if (kid.id === 'rayIdentifySection') cur = 1;
+                        else if (kid.id === 'ctRoomSection') cur = 2;
+                        else if (kid.id === 'protectionSection') cur = 3;
+                        pages[cur].push(kid);
+                }
+
+                for (var p = 0; p < pages.length; p++) {
+                        var slide = makeSlide('step3', p + 1, p === 0);
+                        for (var e = 0; e < pages[p].length; e++) {
+                                slide.appendChild(pages[p][e]);
+                        }
+                        container.appendChild(slide);
+                }
+
+                finishSlides('step3', container, 4);
+        })();
+
+        // ===== Step 4: 1页（地图工坊） =====
+        (function() {
+                var stepEl = document.getElementById('step4Exp');
+                if (!stepEl) return;
+                var container = document.createElement('div');
+                container.id = 'subSlides_step4';
+                container.style.width = '100%';
+                var page = makeSlide('step4', 1, true);
+                var kids = getStepChildren(stepEl);
+                for (var i = 0; i < kids.length; i++) page.appendChild(kids[i]);
+                container.appendChild(page);
+                finishSlides('step4', container, 1);
+        })();
+
         // 定期同步 step1Exp 和 step2Exp 的卡牌状态
         setInterval(function() {
             if (window.step1CollectedCards) {
