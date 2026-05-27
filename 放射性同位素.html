@@ -1601,7 +1601,6 @@ function showCardPreview(cardId) {
     <div id="experimentView" style="color: white;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 15px;">
             <h4 style="font-size: 1.6rem; margin:0;">🧪 重现 · α粒子轰击铝箔实验</h4>
-            <button id="resetExpBtn" style="background:#4a2a2a; border:1px solid #cc5555; color:#ffaaaa; padding:6px 16px; border-radius:20px; cursor:pointer; font-size: 1.6rem; margin-right:10px;">🔄 重置实验</button>
             <button id="backToArchiveBtn" style="background:#3a2a1a; border:1px solid #8b5a2b; color:#e8c88a; padding:6px 16px; border-radius:20px; cursor:pointer; font-size: 1.6rem;">📁 返回档案</button>
         </div>
 
@@ -1625,6 +1624,7 @@ function showCardPreview(cardId) {
                     <button class="exp-btn" id="btnExp1">🔛 开启α源</button>
                     <button class="exp-btn" id="btnExp2" disabled>🧱 放入铝箔</button>
                     <button class="exp-btn danger" id="btnExp3" disabled>🔚 移开α源</button>
+                    <button class="exp-btn" id="resetExpBtn" style="background:#4a2a2a; border-color:#cc5555; color:#ffaaaa;">🔄 重置实验</button>
                 </div>
 
                 <div class="geiger-display" style="display:flex; align-items:center; gap:20px; padding:16px 20px;">
