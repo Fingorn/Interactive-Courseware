@@ -1636,10 +1636,7 @@ function showCardPreview(cardId) {
                     <div style="flex-shrink:0;">
                         <canvas id="realtimeCurve" width="408" height="216" style="display:block; border-radius:8px; background:#020a10; border:1px solid #1a3a4a;"></canvas>
                     </div>
-                    <div id="realtimeNote" style="flex-shrink:0; max-width:280px; color:#ffaa44; font-size: 1.6rem; line-height:1.7; display:none;"></div>
                 </div>
-                <div style="text-align:center; font-size: 1.6rem; color:#8acbff;" id="expHint">点击"开启α源"开始实验</div>
-                <div id="expTipArea" style="background:#0d2435; border-radius:0.8rem; padding:10px 14px; margin:8px 0; font-size: 1.6rem; color:#b4d0ec; min-height:36px;"></div>
             </div>
 
             <div class="exp2-right" id="expLog">
@@ -2364,8 +2361,8 @@ function showCardPreview(cardId) {
             var note = document.getElementById('realtimeNote'); if (note) note.style.display = 'none';
             expState = 'idle';
             document.getElementById('cpmValue').innerText = '0';
-            document.getElementById('expTipArea').innerHTML = '';
-            document.getElementById('expHint').innerText = '点击"开启α源"开始实验';
+            var tipArea = document.getElementById('expTipArea'); if (tipArea) tipArea.innerHTML = '';
+            var expHint = document.getElementById('expHint'); if (expHint) expHint.innerText = '点击"开启α源"开始实验';
             document.getElementById('logEntries').innerHTML = '<div class="log-entry">准备就绪，等待实验开始……</div>';
             document.getElementById('btnExp1').disabled = false;
             document.getElementById('btnExp2').disabled = true;
@@ -2530,11 +2527,11 @@ function showCardPreview(cardId) {
             document.getElementById('alphaSourceIcon').classList.add('active');
             document.getElementById('btnExp1').disabled = true;
             document.getElementById('btnExp2').disabled = false;
-            document.getElementById('expHint').innerText = '实验1进行中…观察右侧实时曲线';
+            var expHint = document.getElementById('expHint'); if (expHint) expHint.innerText = '实验1进行中…观察右侧实时曲线';
             startRealtimeCurve(500);
             animateCPM(245, 720, function() {
                 addLog('实验1：开启α源，不放铝箔。盖革计数器读数：245 cpm', false);
-                document.getElementById('expTipArea').innerHTML = '<strong>观察：</strong>α粒子本身会使盖革计数器计数，读数为 245 cpm。';
+                var tipArea = document.getElementById('expTipArea'); if (tipArea) tipArea.innerHTML = '<strong>观察：</strong>α粒子本身会使盖革计数器计数，读数为 245 cpm。';
             });
         });
 
@@ -2545,7 +2542,7 @@ function showCardPreview(cardId) {
             document.getElementById('aluFoilIcon').style.opacity = '1';
             document.getElementById('btnExp2').disabled = true;
             document.getElementById('btnExp3').disabled = false;
-            document.getElementById('expHint').innerText = '实验2进行中…观察计数变化';
+            var expHint = document.getElementById('expHint'); if (expHint) expHint.innerText = '实验2进行中…观察计数变化';
             updateRealtimeMax(2200);
             // 从245跳到1890
             animateCPM(1890, 360, function() {
@@ -2565,15 +2562,15 @@ function showCardPreview(cardId) {
             document.getElementById('alphaSourceIcon').classList.remove('active');
             document.getElementById('alphaSourceIcon').classList.add('removed');
             document.getElementById('btnExp3').disabled = true;
-            document.getElementById('expHint').innerText = '实验3进行中…α源已移开，但铝箔仍在辐射！';
+            var expHint = document.getElementById('expHint'); if (expHint) expHint.innerText = '实验3进行中…α源已移开，但铝箔仍在辐射！';
             updateRealtimeMax(2000);
             // 从当前读数开始指数衰减，不再线性跳变
             var currentCPM = parseInt(document.getElementById('cpmValue').innerText) || 1500;
             var decayStart = currentCPM;
             var decayStartTime = Date.now();
             addLog('实验3：移开α源！计数器未归零，读数 ' + decayStart + ' cpm，开始指数衰减……', true);
-            var note = document.getElementById('realtimeNote'); note.style.display = 'block';
-            note.innerHTML = '<strong style="color:#ffaa44;">⚠ 关键发现：</strong><br>α源已移开，但铝箔仍在发射辐射！计数从' + decayStart + ' cpm开始呈<strong>指数衰减</strong>，具有固定半衰期（约3分钟）。<strong>铝箔自己变成了放射源！</strong>';
+            var note = document.getElementById('realtimeNote'); if (note) { note.style.display = 'block';
+            note.innerHTML = '<strong style="color:#ffaa44;">⚠ 关键发现：</strong><br>α源已移开，但铝箔仍在发射辐射！计数从' + decayStart + ' cpm开始呈<strong>指数衰减</strong>，具有固定半衰期（约3分钟）。<strong>铝箔自己变成了放射源！</strong>'; }
             if (decayInterval) clearInterval(decayInterval);
             decayInterval = setInterval(function() {
                 var elapsed = (Date.now() - decayStartTime) / 1000;
@@ -2672,7 +2669,7 @@ function showCardPreview(cardId) {
                 addLog('推导3完成：³⁰₁₅P → ³⁰₁₄Si + e⁺ + ν', true);
                 document.getElementById('summaryZone').style.display = 'block';
                 expState = 'complete';
-                document.getElementById('expHint').innerText = '🎉 恭喜！你已重现人工放射性的发现过程！';
+                var expHint = document.getElementById('expHint'); if (expHint) expHint.innerText = '🎉 恭喜！你已重现人工放射性的发现过程！';
             } else {
                 fb.innerHTML = '<span style="color:#f44336;">❌ 不对，质量数30-0=30，质子数15-1-0=14，元素符号为Si</span>';
                 massInp.classList.add('wrong'); massInp.classList.remove('correct');
