@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>放射性同位素 · 学案</title>
+<style>
+    @page { size: A4; margin: 14mm 16mm; }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+        font-family: 'Segoe UI', 'Microsoft YaHei', 'SimSun', sans-serif;
+        font-size: 12pt;
+        line-height: 1.8;
+        color: #222;
+        background: #fff;
+    }
+
+    .page {
+        width: 100%;
+        padding: 0;
+    }
+
+    .page + .page {
+        page-break-before: always;
+        margin-top: 0;
+    }
+
+    h1 {
+        text-align: center;
+        font-size: 18pt;
+        margin-bottom: 4px;
+        letter-spacing: 2px;
+    }
+
+    .info-line {
+        text-align: center;
+        font-size: 11pt;
+        margin-bottom: 14px;
+        color: #555;
+    }
+    .info-line span { margin: 0 18px; }
+
+    h2 {
+        font-size: 14pt;
+        border-bottom: 2px solid #333;
+        padding-bottom: 3px;
+        margin: 16px 0 8px 0;
+    }
+
+    h3 {
+        font-size: 12pt;
+        margin: 10px 0 4px 0;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 6px 0 12px 0;
+    }
+    th, td {
+        border: 1px solid #999;
+        padding: 5px 8px;
+        text-align: center;
+    }
+    th { background: #e8e8e8; font-weight: bold; }
+
+    .blank {
+        display: inline-block;
+        min-width: 60px;
+        border-bottom: 1px solid #000;
+        text-align: center;
+        margin: 0 2px;
+    }
+    .blank.wide { min-width: 100px; }
+    .blank.xwide { min-width: 160px; }
+
+    .eq-box {
+        margin: 8px 0;
+        padding: 6px 12px;
+        font-size: 13pt;
+        font-family: 'Cambria Math', 'Times New Roman', serif;
+    }
+
+    .match-group {
+        display: flex;
+        justify-content: space-between;
+        margin: 10px 0;
+    }
+    .match-col {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    .match-col.center { align-items: center; justify-content: center; gap: 10px; }
+    .match-item {
+        border: 1px solid #999;
+        border-radius: 6px;
+        padding: 6px 14px;
+        background: #fafafa;
+        font-size: 11pt;
+    }
+    .match-dot {
+        font-size: 16pt;
+        color: #666;
+    }
+
+    .radio-group { margin: 6px 0 6px 16px; }
+    .radio-group div { margin: 2px 0; }
+    .radio-group input { margin-right: 6px; }
+
+    .note-box {
+        border: 1px dashed #999;
+        border-radius: 6px;
+        padding: 8px 12px;
+        margin: 8px 0;
+        min-height: 48px;
+        background: #fcfcfc;
+    }
+</style>
+</head>
+<body>
+
+<!-- ===================== 正面（第1页） ===================== -->
+<div class="page">
+
+    <h1>高中物理 · 放射性同位素 学案</h1>
+    <div class="info-line">
+        <span>班级：____________</span>
+        <span>姓名：____________</span>
+        <span>日期：____________</span>
+    </div>
+
+    <!-- 模块一 -->
+    <h2>一、同位素鉴定所 —— 氢的同位素家族</h2>
+
+    <p>请在下表中填写氢的三种同位素的信息：</p>
+    <table>
+        <tr><th>同位素名称</th><th>质子数</th><th>中子数</th><th>核素符号</th></tr>
+        <tr><td>氕（Protium）</td><td>______</td><td>______</td><td>______</td></tr>
+        <tr><td>氘（Deuterium）</td><td>______</td><td>______</td><td>______</td></tr>
+        <tr><td>氚（Tritium）</td><td>______</td><td>______</td><td>______</td></tr>
+    </table>
+
+    <p><strong>同位素定义：</strong>
+        <span class="blank wide">____________</span>数相同、
+        <span class="blank wide">____________</span>数不同的原子互称同位素，
+        在元素周期表中处于<span class="blank">______</span>位置。
+    </p>
+
+    <p>上述三种同位素中，属于放射性同位素的是<span class="blank">______</span>。</p>
+
+    <!-- 模块二 -->
+    <h2>二、人工发现史 —— 重现约里奥-居里实验</h2>
+
+    <h3>1. 实验记录</h3>
+    <table>
+        <tr><th>实验步骤</th><th>操作</th><th>盖革计数器读数变化</th></tr>
+        <tr><td>实验1</td><td>开启α源，不放铝箔</td><td>约 <span class="blank">______</span> cpm（恒定）</td></tr>
+        <tr><td>实验2</td><td>放入铝箔</td><td>瞬间跳至 <span class="blank">______</span> cpm</td></tr>
+        <tr><td>实验3</td><td>移开α源</td><td><span class="blank xwide">________________________</span></td></tr>
+    </table>
+
+    <p><strong>实验3的关键发现：</strong>α源已移开，但计数器并未归零！说明<span class="blank xwide">________________________________</span>。</p>
+
+    <h3>2. 推导任务</h3>
+
+    <p><strong>推导1 · 核反应方程填空：</strong></p>
+    <div class="eq-box">
+        ⁴₂He &nbsp;+&nbsp; ²⁷₁₃Al &nbsp;&rarr;&nbsp;
+        <span class="blank">______</span><sub><span class="blank">______</span></sub><span class="blank">______</span>
+        &nbsp;+&nbsp; ¹₀n
+    </div>
+    <p>（提示：产物核的质量数 = ______，质子数 = ______，元素符号 = ______）</p>
+
+    <p><strong>推导2 · 粒子识别（选择题）：</strong></p>
+    <p>实验条件：B = 0.80 T（垂直纸面向内），v₀ = 2.0×10⁷ m/s，轨迹半径 r ≈ 2.8 cm。轨迹向左侧偏转，说明粒子带______电。</p>
+    <p>该未知粒子的荷质比与下列哪个粒子相同？</p>
+    <div class="radio-group">
+        <div><input type="radio" name="q2"> A. 电子（|e/m| ≈ 1.76×10¹¹ C/kg）</div>
+        <div><input type="radio" name="q2"> B. 质子（|e/m| ≈ 9.58×10⁷ C/kg）</div>
+        <div><input type="radio" name="q2"> C. α粒子（|e/m| ≈ 4.82×10⁷ C/kg）</div>
+        <div><input type="radio" name="q2"> D. 无法确定</div>
+    </div>
+    <p>该粒子是<span class="blank wide">______________</span>（名称）。</p>
+
+</div>
+
+<!-- ===================== 背面（第2页） ===================== -->
+<div class="page">
+
+    <h2>二、人工发现史（续）</h2>
+
+    <p><strong>推导3 · 衰变方程填空：</strong></p>
+    <div class="eq-box">
+        ³⁰₁₅P &nbsp;&rarr;&nbsp;
+        <span class="blank">______</span><sub><span class="blank">______</span></sub><span class="blank">______</span>
+        &nbsp;+&nbsp; e⁺ &nbsp;+&nbsp; ν
+    </div>
+    <p>（提示：衰变产物核的质量数 = ______，质子数 = ______，元素符号 = ______）</p>
+
+    <p><strong>完整反应链（写出两条核反应方程）：</strong></p>
+    <div class="note-box">
+        ① 人工制造：________________________________________________<br><br>
+        ② 自发衰变：________________________________________________
+    </div>
+
+    <p>这项发现由<span class="blank wide">______________</span>夫妇于 1934 年完成，获得 1935 年<span class="blank wide">______________</span>奖。</p>
+
+    <!-- 模块三 -->
+    <h2>三、防护法则 —— 射线的危害与防护</h2>
+
+    <h3>1. 三种射线的穿透能力</h3>
+    <table>
+        <tr><th>射线种类</th><th>本质</th><th>纸 (0.1mm)</th><th>铝板 (3mm)</th><th>混凝土 (5mm)</th></tr>
+        <tr><td>α 射线</td><td>氦核（⁴₂He）</td><td>______</td><td>______</td><td>______</td></tr>
+        <tr><td>β 射线</td><td>高速电子</td><td>______</td><td>______</td><td>______</td></tr>
+        <tr><td>γ 射线</td><td>电磁波（光子）</td><td>______</td><td>______</td><td>______</td></tr>
+    </table>
+    <p style="font-size:10pt;color:#888;">（填写："能穿透"或"不能穿透"）</p>
+
+    <h3>2. 外照射防护三原则</h3>
+    <p>
+        ① <span class="blank xwide">________________________</span><br>
+        ② <span class="blank xwide">________________________</span><br>
+        ③ <span class="blank xwide">________________________</span>
+    </p>
+
+    <h3>3. CT室与核电站防护设施</h3>
+    <p>CT室观察窗使用<span class="blank wide">__________</span>，机房大门使用<span class="blank wide">__________</span>。</p>
+    <p>核电站三道屏障（从内到外）：</p>
+    <p>第一道：<span class="blank wide">________________</span> &rarr; 第二道：<span class="blank wide">________________</span> &rarr; 第三道：<span class="blank wide">________________</span></p>
+
+    <!-- 模块四 -->
+    <h2>四、射线应用工坊</h2>
+
+    <p>将下列放射性同位素与其典型应用连线：</p>
+
+    <div class="match-group">
+        <div class="match-col">
+            <div class="match-item">碘-131（¹³¹I）</div>
+            <div class="match-item">钴-60（⁶⁰Co）</div>
+            <div class="match-item">磷-32（³²P）</div>
+            <div class="match-item">碳-14（¹⁴C）</div>
+        </div>
+        <div class="match-col center">
+            <div class="match-dot">·</div>
+            <div class="match-dot">·</div>
+            <div class="match-dot">·</div>
+            <div class="match-dot">·</div>
+        </div>
+        <div class="match-col">
+            <div class="match-item">🏥 医疗 · 治疗甲状腺疾病</div>
+            <div class="match-item">🏭 工业 · 金属探伤</div>
+            <div class="match-item">🌾 农业 · 示踪原子</div>
+            <div class="match-item">🏺 考古 · 碳-14 定年</div>
+        </div>
+    </div>
+
+    <br>
+    <p style="text-align:center; color:#888; font-size:10pt;">—— 学案完 ——</p>
+
+</div>
+
+</body>
+</html>
