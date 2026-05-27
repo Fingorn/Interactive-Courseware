@@ -423,6 +423,10 @@
         </div>
         <!-- 重置按钮 - 放在操作台右上角 -->
         <button id="resetAssemblyBtn" style="position: absolute; top: -15px; right: -15px; background: #5a3a2c; border: none; color: white; width: 36px; height: 36px; border-radius: 50%; font-size: 1.2rem; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.3); z-index: 10;">🔄</button>
+        <!-- 合成按钮 -->
+        <div style="text-align:center; margin-top:8px;">
+            <button id="synthesizeBtn" style="background:#1d7e8c; border:none; color:white; padding:10px 28px; border-radius:30px; cursor:pointer; font-weight:bold; font-size:1.6rem; transition:all 0.2s;">🧬 合成</button>
+        </div>
         </div>
 
             <!-- 右侧：中子篮子（无限供应） -->
@@ -1119,24 +1123,12 @@ function showCardPreview(cardId) {
         drawNucleus(0, 0);
     }
     
-    // 检查并合成
+    // 检查当前粒子组合匹配哪种同位素（返回cardId或null）
     function checkAndSynthesize() {
-        if (currentProtons === 1 && currentNeutrons === 0 && !collectedCards.protium) {
-            showPhysicalCard('protium');
-            clearAssembly();
-            return true;
-        }
-        if (currentProtons === 1 && currentNeutrons === 1 && !collectedCards.deuterium) {
-            showPhysicalCard('deuterium');
-            clearAssembly();
-            return true;
-        }
-        if (currentProtons === 1 && currentNeutrons === 2 && !collectedCards.tritium) {
-            showPhysicalCard('tritium');
-            clearAssembly();
-            return true;
-        }
-        return false;
+        if (currentProtons === 1 && currentNeutrons === 0 && !collectedCards.protium) return 'protium';
+        if (currentProtons === 1 && currentNeutrons === 1 && !collectedCards.deuterium) return 'deuterium';
+        if (currentProtons === 1 && currentNeutrons === 2 && !collectedCards.tritium) return 'tritium';
+        return null;
     }
     
     // 拖拽功能（无限供应）
@@ -1180,7 +1172,6 @@ function showCardPreview(cardId) {
         }
         
         drawNucleus(currentProtons, currentNeutrons);
-        checkAndSynthesize();
     });
     
     // 重置按钮
@@ -1205,6 +1196,23 @@ function showCardPreview(cardId) {
             showTip('🔄 操作台已清空，可以继续合成原子核！');
         });
     }
+
+    // 合成按钮
+    var synBtn = document.getElementById('synthesizeBtn');
+    if (synBtn) {
+        synBtn.addEventListener('click', function() {
+            var result = checkAndSynthesize();
+            if (result) {
+                showPhysicalCard(result);
+                clearAssembly();
+            } else if (currentProtons === 0 && currentNeutrons === 0) {
+                showTip('请先拖入质子和中子', true);
+            } else {
+                showTip('当前粒子组合无法合成已知同位素，请调整', true);
+            }
+        });
+    }
+
      // 暴露卡牌状态给全局图鉴系统
     window.step1CollectedCards = collectedCards;
 })();
