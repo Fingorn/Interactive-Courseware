@@ -3394,6 +3394,12 @@ if (zId === 'hospital' || zId === 'farm') { tip.style.width = '600px'; tip.style
 
                     <!-- 核电站板块已移至备份文件 核电站板块备份.html -->
 
+                    <!-- 子模块3：核电站安全屏障 -->
+                    <div class="step4-section" id="nuclearSection">
+                        <h5>🎬 子模块3 · 核电站三道安全屏障</h5>
+                        <video src="核电站三道安全屏障.mp4" controls style="width:100%; max-height:520px; border-radius:12px; border:2px solid #2d6a85; background:#000;"></video>
+                    </div>
+
                     <!-- 子模块1：防护原则配对 -->
                     <div class="step4-section" id="protectionSection">
                         <h5>🧩 子模块2 · 防护原则配对</h5>
@@ -4552,7 +4558,7 @@ function showCardAlbum() {
                 finishSlides('step2', container, 7);
         })();
 
-        // ===== Step 3: 4页（视频→射线识别→CT室→防护配对） =====
+        // ===== Step 3: 5页（视频→射线识别→CT室→核电站→防护配对） =====
         (function() {
                 var stepEl = document.getElementById('step3Exp');
                 if (!stepEl) return;
@@ -4562,13 +4568,14 @@ function showCardAlbum() {
                 container.id = 'subSlides_step3';
                 container.style.width = '100%';
 
-                var pages = [[], [], [], []];
+                var pages = [[], [], [], [], []];
                 var cur = 0;
                 for (var i = 0; i < kids.length; i++) {
                         var kid = kids[i];
                         if (kid.id === 'rayIdentifySection') cur = 1;
                         else if (kid.id === 'ctRoomSection') cur = 2;
-                        else if (kid.id === 'protectionSection') cur = 3;
+                        else if (kid.id === 'nuclearSection') cur = 3;
+                        else if (kid.id === 'protectionSection') cur = 4;
                         pages[cur].push(kid);
                 }
 
@@ -4580,7 +4587,7 @@ function showCardAlbum() {
                         container.appendChild(slide);
                 }
 
-                finishSlides('step3', container, 4);
+                finishSlides('step3', container, 5);
         })();
 
         // ===== Step 4: 1页（地图工坊） =====
