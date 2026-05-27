@@ -452,6 +452,280 @@
 
         <div style="margin-top: 20px; text-align: center; font-size: 0.9rem; opacity: 0.8;"></div>
     </div>
+
+    <!-- ===== 子模块2：放射性甄别 ===== -->
+    <div id="discriminationSlideContent" style="padding: 20px 0;">
+        <style>
+            .iso-disc-card {
+                background: linear-gradient(145deg, #0f2535, #0a1a28);
+                border: 2px solid #2a5570; border-radius: 1rem;
+                padding: 14px 12px; text-align: center; cursor: pointer;
+                transition: all 0.25s; user-select: none;
+                min-width: 110px;
+            }
+            .iso-disc-card:hover { border-color: #5fd9ff; transform: translateY(-2px); box-shadow: 0 0 12px rgba(0,212,255,0.2); }
+            .iso-disc-card.selected { border-color: #ffaa44; box-shadow: 0 0 18px rgba(255,170,68,0.4); background: #1a2a10; }
+            .iso-disc-card.placed { opacity: 0.5; cursor: pointer; border-color: #4caf50; background: #0a2a10; }
+            .iso-disc-card.wrong-flash { border-color: #f44336; animation: shake 0.4s ease; }
+            .disc-basket {
+                background: #0a1620; border: 2px dashed #2a5570;
+                border-radius: 1.2rem; padding: 16px; min-width: 260px; min-height: 280px;
+                text-align: center; transition: all 0.2s; cursor: pointer;
+            }
+            .disc-basket:hover { border-color: #5fd9ff; }
+            .disc-basket .basket-zone { min-height: 200px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: flex-start; padding: 10px 6px; }
+            .disc-basket .basket-title { font-size: 1.3rem; font-weight: bold; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid #2a5570; }
+            .disc-basket .basket-count { font-size: 0.9rem; margin-top: 8px; padding-top: 6px; border-top: 1px solid #2a5570; }
+        </style>
+
+        <h4 style="font-size: 1.6rem; margin-bottom: 10px; color: #5fe4ff;">🧪 任务 2 · 放射性甄别</h4>
+        <p style="font-size: 1.2rem; margin-bottom: 16px; color: #b4d0ec;">
+            下方列出10种原子核。点击选中一个核素，再点击收集篮进行分类。<br>
+            判断哪些是<span style="color: #ffaa44; font-weight: bold;">放射性同位素</span>，哪些是<span style="color: #4caf50; font-weight: bold;">非放射性（稳定）同位素</span>。
+        </p>
+
+        <!-- 10个元素卡片网格 -->
+        <div id="isotopeCardGrid" style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 20px;"></div>
+
+        <!-- 两个收集篮 -->
+        <div style="display: flex; gap: 24px; justify-content: center; margin: 20px 0;">
+            <div class="disc-basket" id="basketRadioactive" data-target="radioactive">
+                <div class="basket-title" style="color:#ffaa44;">☢️ 放射性同位素</div>
+                <div class="basket-zone" id="zoneRadioactive"></div>
+                <div class="basket-count" id="radioactiveCount" style="color:#ffaa44;">0 / 5</div>
+            </div>
+            <div class="disc-basket" id="basketStable" data-target="stable">
+                <div class="basket-title" style="color:#4caf50;">✅ 非放射性（稳定）</div>
+                <div class="basket-zone" id="zoneStable"></div>
+                <div class="basket-count" id="stableCount" style="color:#4caf50;">0 / 5</div>
+            </div>
+        </div>
+
+        <!-- 反馈区域 -->
+        <div id="discriminationFeedback" style="text-align: center; min-height: 36px; font-size: 1.2rem; margin: 10px 0;"></div>
+
+        <!-- 按钮行 -->
+        <div style="text-align: center; display: flex; gap: 12px; justify-content: center;">
+            <button class="exp-btn" id="confirmDiscriminationBtn" style="font-size: 1.2rem; padding: 10px 30px;">✅ 确认分类</button>
+            <button class="exp-btn" id="resetDiscriminationBtn" style="background:#4a2a2a; border-color:#cc5555; color:#ffaaaa; font-size: 1.2rem; padding: 10px 30px;">🔄 重置</button>
+        </div>
+    </div>
+
+    <script>
+    (function() {
+        const isotopeElements = [
+            { id: 'u235', name: '铀-235', mass: 235, atomic: 92, symbol: 'U', radioactive: true },
+            { id: 'u238', name: '铀-238', mass: 238, atomic: 92, symbol: 'U', radioactive: true },
+            { id: 'co60', name: '钴-60',  mass: 60,  atomic: 27, symbol: 'Co', radioactive: true },
+            { id: 'c14',  name: '碳-14',  mass: 14,  atomic: 6,  symbol: 'C',  radioactive: true },
+            { id: 'ra226',name: '镭-226', mass: 226, atomic: 88, symbol: 'Ra', radioactive: true },
+            { id: 'c12',  name: '碳-12',  mass: 12,  atomic: 6,  symbol: 'C',  radioactive: false },
+            { id: 'o16',  name: '氧-16',  mass: 16,  atomic: 8,  symbol: 'O',  radioactive: false },
+            { id: 'h1',   name: '氢-1',   mass: 1,   atomic: 1,  symbol: 'H',  radioactive: false },
+            { id: 'co59', name: '钴-59',  mass: 59,  atomic: 27, symbol: 'Co', radioactive: false },
+            { id: 'k39',  name: '钾-39',  mass: 39,  atomic: 19, symbol: 'K',  radioactive: false }
+        ];
+
+        let placedItems = {};
+        let selectedCard = null;
+        let discRewardGiven = false;
+
+        function renderCards() {
+            const grid = document.getElementById('isotopeCardGrid');
+            if (!grid) return;
+            grid.innerHTML = '';
+            isotopeElements.forEach(function(el) {
+                if (placedItems[el.id]) return; // skip placed cards
+                const card = document.createElement('div');
+                card.className = 'iso-disc-card';
+                card.setAttribute('data-id', el.id);
+                card.innerHTML = '<span class="nuclide"><span class="n-mass">' + el.mass + '</span><span class="n-symbol">' + el.symbol + '</span><span class="n-atomic">' + el.atomic + '</span></span><div style="font-size: 1rem; color:#8acbff; margin-top:4px;">' + el.name + '</div>';
+                grid.appendChild(card);
+            });
+        }
+
+        function renderBaskets() {
+            ['radioactive','stable'].forEach(function(target) {
+                var zoneId = target === 'radioactive' ? 'zoneRadioactive' : 'zoneStable';
+                var countId = target === 'radioactive' ? 'radioactiveCount' : 'stableCount';
+                var zone = document.getElementById(zoneId);
+                if (!zone) return;
+                zone.innerHTML = '';
+                var count = 0;
+                Object.keys(placedItems).forEach(function(id) {
+                    if (placedItems[id] === target) {
+                        count++;
+                        var el = isotopeElements.find(function(e) { return e.id === id; });
+                        var card = document.createElement('div');
+                        card.className = 'iso-disc-card placed';
+                        card.setAttribute('data-id', id);
+                        card.innerHTML = '<span class="nuclide"><span class="n-mass">' + el.mass + '</span><span class="n-symbol">' + el.symbol + '</span><span class="n-atomic">' + el.atomic + '</span></span><div style="font-size: 0.9rem; color:#8acbff; margin-top:2px;">' + el.name + '</div>';
+                        card.addEventListener('click', function(e) {
+                            e.stopPropagation();
+                            removeFromBasket(id);
+                        });
+                        card.style.cursor = 'pointer';
+                        zone.appendChild(card);
+                    }
+                });
+                var countEl = document.getElementById(countId);
+                if (countEl) countEl.innerText = count + ' / 5';
+            });
+        }
+
+        function removeFromBasket(id) {
+            delete placedItems[id];
+            selectedCard = null;
+            updateSelectedStyle();
+            renderCards();
+            renderBaskets();
+            document.getElementById('discriminationFeedback').innerHTML = '';
+        }
+
+        function updateSelectedStyle() {
+            document.querySelectorAll('#isotopeCardGrid .iso-disc-card').forEach(function(c) {
+                if (c.getAttribute('data-id') === selectedCard) {
+                    c.classList.add('selected');
+                } else {
+                    c.classList.remove('selected');
+                }
+            });
+        }
+
+        function showTip(msg, isError) {
+            var tip = document.createElement('div');
+            tip.style.cssText = 'position:fixed;bottom:40px;left:50%;transform:translateX(-50%);background:' + (isError ? '#cc6644' : '#ffaa44') + ';color:#1a3a4a;padding:12px 28px;border-radius:50px;font-size:1rem;z-index:2000;animation:cardPop 0.3s ease-out;font-weight:bold;';
+            tip.innerText = msg;
+            document.body.appendChild(tip);
+            setTimeout(function() { tip.remove(); }, 2000);
+        }
+
+        function showDiscCard() {
+            var card = document.createElement('div');
+            card.className = 'physical-card';
+            card.style.left = ((window.innerWidth - 320) / 2) + 'px';
+            card.style.top = '25%';
+            card.innerHTML = '<div style="display:inline-block;padding:3px 15px;background:#2d6a4f;color:white;border-radius:20px;font-size:0.8rem;margin-bottom:12px;">普通卡牌</div><div class="card-symbol">☢️</div><div class="card-name">放射性学徒</div><div class="card-desc">成功区分放射性同位素与非放射性同位素</div><div style="margin-top:12px;font-size:0.9rem;color:#b8860b;">✨ 点击收集 ✨</div>';
+            document.body.appendChild(card);
+            card.addEventListener('click', function(e) {
+                e.stopPropagation();
+                card.classList.add('collecting');
+                setTimeout(function() {
+                    card.remove();
+                    if (window.updateCardCollection) window.updateCardCollection('radioactive_apprentice');
+                    var tip = document.createElement('div');
+                    tip.style.cssText = 'position:fixed;bottom:40px;left:50%;transform:translateX(-50%);background:#2d6a4f;color:white;padding:12px 28px;border-radius:50px;font-size:1rem;z-index:2000;font-weight:bold;';
+                    tip.innerText = '☢️ 获得卡牌：放射性学徒！';
+                    document.body.appendChild(tip);
+                    setTimeout(function() { tip.remove(); }, 2500);
+                }, 300);
+            });
+        }
+
+        // Card grid click: select/unselect
+        document.getElementById('isotopeCardGrid').addEventListener('click', function(e) {
+            var card = e.target.closest('.iso-disc-card');
+            if (!card) return;
+            var id = card.getAttribute('data-id');
+            if (selectedCard === id) {
+                selectedCard = null;
+            } else {
+                selectedCard = id;
+            }
+            updateSelectedStyle();
+        });
+
+        // Basket click: place selected card
+        document.querySelectorAll('.disc-basket').forEach(function(basket) {
+            basket.addEventListener('click', function(e) {
+                if (e.target.closest('.iso-disc-card')) return; // clicking on a placed card to remove
+                if (!selectedCard) {
+                    showTip('请先点击选中一个元素卡片', true);
+                    return;
+                }
+                var target = this.getAttribute('data-target');
+                // If card already placed elsewhere, remove first
+                if (placedItems[selectedCard]) {
+                    delete placedItems[selectedCard];
+                }
+                placedItems[selectedCard] = target;
+                selectedCard = null;
+                updateSelectedStyle();
+                renderCards();
+                renderBaskets();
+                document.getElementById('discriminationFeedback').innerHTML = '';
+            });
+        });
+
+        // Confirm button
+        document.getElementById('confirmDiscriminationBtn').addEventListener('click', function() {
+            // Check all 10 elements are placed
+            var allPlaced = isotopeElements.every(function(el) { return placedItems[el.id]; });
+            if (!allPlaced) {
+                document.getElementById('discriminationFeedback').innerHTML = '<span style="color:#ffaa44;">⚠️ 请将所有10个元素全部分类后再确认</span>';
+                return;
+            }
+            // Check correctness
+            var allCorrect = true;
+            isotopeElements.forEach(function(el) {
+                var expected = el.radioactive ? 'radioactive' : 'stable';
+                if (placedItems[el.id] !== expected) {
+                    allCorrect = false;
+                }
+            });
+
+            if (allCorrect) {
+                document.getElementById('discriminationFeedback').innerHTML = '<span style="color:#4caf50; font-size: 1.3rem;">✅ 完全正确！你已掌握放射性同位素的识别！</span>';
+                if (!discRewardGiven) {
+                    discRewardGiven = true;
+                    showDiscCard();
+                }
+                document.getElementById('confirmDiscriminationBtn').disabled = true;
+                document.getElementById('confirmDiscriminationBtn').style.opacity = '0.5';
+            } else {
+                // Highlight wrong ones
+                document.getElementById('discriminationFeedback').innerHTML = '<span style="color:#f44336;">❌ 部分分类错误，错误的元素已标红，请调整后重试</span>';
+                Object.keys(placedItems).forEach(function(id) {
+                    var el = isotopeElements.find(function(e) { return e.id === id; });
+                    var expected = el.radioactive ? 'radioactive' : 'stable';
+                    if (placedItems[id] !== expected) {
+                        // flash wrong item in basket
+                        var zoneId = placedItems[id] === 'radioactive' ? 'zoneRadioactive' : 'zoneStable';
+                        var zone = document.getElementById(zoneId);
+                        if (zone) {
+                            var wrongCard = zone.querySelector('.iso-disc-card[data-id="' + id + '"]');
+                            if (wrongCard) {
+                                wrongCard.classList.add('wrong-flash');
+                                wrongCard.style.borderColor = '#f44336';
+                                wrongCard.style.background = '#2a0a0a';
+                                setTimeout(function() {
+                                    if (wrongCard) { wrongCard.classList.remove('wrong-flash'); wrongCard.style.borderColor = '#4caf50'; wrongCard.style.background = '#0a2a10'; }
+                                }, 1500);
+                            }
+                        }
+                    }
+                });
+            }
+        });
+
+        // Reset button
+        document.getElementById('resetDiscriminationBtn').addEventListener('click', function() {
+            placedItems = {};
+            selectedCard = null;
+            discRewardGiven = false;
+            renderCards();
+            renderBaskets();
+            updateSelectedStyle();
+            document.getElementById('discriminationFeedback').innerHTML = '';
+            var confirmBtn = document.getElementById('confirmDiscriminationBtn');
+            if (confirmBtn) { confirmBtn.disabled = false; confirmBtn.style.opacity = '1'; }
+        });
+
+        // Initialize
+        renderCards();
+        renderBaskets();
+    })();
+    </script>
 </div>
 
 
@@ -1629,6 +1903,7 @@ function showCardPreview(cardId) {
                 </div>
 
                 <div style="text-align:center; margin:-34px 0 12px 0;" id="expControls">
+                    <button class="exp-btn" id="btnPowerGeiger" style="background:#2a6a4a; border-color:#4caf50;">📡 打开盖革计数器</button>
                     <button class="exp-btn" id="btnExp1">🔛 开启α源</button>
                     <button class="exp-btn" id="btnExp2" disabled>🧱 放入铝箔</button>
                     <button class="exp-btn danger" id="btnExp3" disabled>🔚 移开α源</button>
@@ -1830,6 +2105,9 @@ function showCardPreview(cardId) {
         let expState = 'idle'; // idle|exp1|exp2|exp3|derive|complete
         let cpmInterval = null;
         let decayInterval = null;
+        let geigerOn = false;
+        let baseCPM = 0;
+        let renderInterval = null;
 
         // 步骤2卡牌数据
         const step2CardData = {
@@ -2366,15 +2644,22 @@ function showCardPreview(cardId) {
         function initExperiment() {
             if (decayInterval) { clearInterval(decayInterval); decayInterval = null; }
             resetRealtimeCurve();
+            stopRendering();
             var note = document.getElementById('realtimeNote'); if (note) note.style.display = 'none';
             expState = 'idle';
-            document.getElementById('cpmValue').innerText = '0';
+            geigerOn = false;
+            baseCPM = 0;
+            renderCPM();
             var tipArea = document.getElementById('expTipArea'); if (tipArea) tipArea.innerHTML = '';
-            var expHint = document.getElementById('expHint'); if (expHint) expHint.innerText = '点击"开启α源"开始实验';
+            var expHint = document.getElementById('expHint'); if (expHint) expHint.innerText = '请先打开盖革计数器，再开始实验';
             document.getElementById('logEntries').innerHTML = '<div class="log-entry">准备就绪，等待实验开始……</div>';
-            document.getElementById('btnExp1').disabled = false;
+            var powerBtn = document.getElementById('btnPowerGeiger');
+            if (powerBtn) { powerBtn.innerText = '📡 打开盖革计数器'; powerBtn.style.background = '#2a6a4a'; powerBtn.style.borderColor = '#4caf50'; powerBtn.style.boxShadow = 'none'; }
+            document.getElementById('btnExp1').disabled = true;
             document.getElementById('btnExp2').disabled = true;
             document.getElementById('btnExp3').disabled = true;
+            document.getElementById('geigerIcon').style.opacity = '0.4';
+            document.getElementById('geigerIcon').style.borderColor = '#2a5570';
             document.getElementById('alphaSourceIcon').classList.remove('active', 'removed');
             document.getElementById('aluFoilIcon').classList.remove('active');
             document.getElementById('aluFoilIcon').style.opacity = '0.4';
@@ -2400,22 +2685,43 @@ function showCardPreview(cardId) {
             choiceBtns.forEach(function(b) { b.disabled = false; b.classList.remove('correct', 'wrong'); });
         }
 
-        function setCPM(val) {
-            document.getElementById('cpmValue').innerText = val;
+        function renderCPM() {
+            var noise = geigerOn ? Math.floor(Math.random() * 7) : 0;
+            var displayVal = baseCPM + noise;
+            if (displayVal < 0) displayVal = 0;
+            document.getElementById('cpmValue').innerText = displayVal;
+        }
+
+        function setBaseCPM(val) {
+            baseCPM = val;
+            renderCPM();
+        }
+
+        function startRendering() {
+            stopRendering();
+            renderInterval = setInterval(renderCPM, 300);
+        }
+
+        function stopRendering() {
+            if (renderInterval) {
+                clearInterval(renderInterval);
+                renderInterval = null;
+            }
         }
 
         function animateCPM(target, duration, callback) {
-            var startVal = parseInt(document.getElementById('cpmValue').innerText) || 0;
+            var startVal = baseCPM;
             var startTime = null;
             function step(ts) {
                 if (!startTime) startTime = ts;
                 var progress = Math.min((ts - startTime) / duration, 1);
-                var current = Math.round(startVal + (target - startVal) * progress);
-                document.getElementById('cpmValue').innerText = current;
+                baseCPM = Math.round(startVal + (target - startVal) * progress);
+                renderCPM();
                 if (progress < 1) {
                     requestAnimationFrame(step);
                 } else {
-                    document.getElementById('cpmValue').innerText = target;
+                    baseCPM = target;
+                    renderCPM();
                     if (callback) callback();
                 }
             }
@@ -2529,6 +2835,36 @@ function showCardPreview(cardId) {
         }
 
         // ========= 按钮事件 =========
+        document.getElementById('btnPowerGeiger').addEventListener('click', function() {
+            geigerOn = !geigerOn;
+            if (geigerOn) {
+                this.innerText = '📡 盖革计数器已开启';
+                this.style.background = '#1d5a3a';
+                this.style.borderColor = '#4caf50';
+                this.style.boxShadow = '0 0 12px rgba(76,175,80,0.5)';
+                document.getElementById('geigerIcon').style.opacity = '1';
+                document.getElementById('geigerIcon').style.borderColor = '#0ef';
+                baseCPM = 0;
+                startRendering();
+                document.getElementById('btnExp1').disabled = false;
+                addLog('盖革计数器已开启，宇宙微波背景辐射造成微小计数波动……', false);
+            } else {
+                this.innerText = '📡 打开盖革计数器';
+                this.style.background = '#2a6a4a';
+                this.style.borderColor = '#4caf50';
+                this.style.boxShadow = 'none';
+                document.getElementById('geigerIcon').style.opacity = '0.4';
+                document.getElementById('geigerIcon').style.borderColor = '#2a5570';
+                stopRendering();
+                document.getElementById('btnExp1').disabled = true;
+                document.getElementById('btnExp2').disabled = true;
+                document.getElementById('btnExp3').disabled = true;
+                baseCPM = 0;
+                renderCPM();
+                addLog('盖革计数器已关闭', false);
+            }
+        });
+
         document.getElementById('btnExp1').addEventListener('click', function() {
             if (expState !== 'idle') return;
             expState = 'exp1';
@@ -2573,8 +2909,7 @@ function showCardPreview(cardId) {
             var expHint = document.getElementById('expHint'); if (expHint) expHint.innerText = '实验3进行中…α源已移开，但铝箔仍在辐射！';
             updateRealtimeMax(2000);
             // 从当前读数开始指数衰减，不再线性跳变
-            var currentCPM = parseInt(document.getElementById('cpmValue').innerText) || 1500;
-            var decayStart = currentCPM;
+            var decayStart = baseCPM || 1500;
             var decayStartTime = Date.now();
             addLog('实验3：移开α源！计数器未归零，读数 ' + decayStart + ' cpm，开始指数衰减……', true);
             var note = document.getElementById('realtimeNote'); if (note) { note.style.display = 'block';
@@ -2583,9 +2918,9 @@ function showCardPreview(cardId) {
             decayInterval = setInterval(function() {
                 var elapsed = (Date.now() - decayStartTime) / 1000;
                 var halfLife = 10.8;
-                var current = Math.round(decayStart * Math.pow(0.5, elapsed / halfLife));
-                if (current < 10) { clearInterval(decayInterval); current = 0; }
-                document.getElementById('cpmValue').innerText = current;
+                baseCPM = Math.round(decayStart * Math.pow(0.5, elapsed / halfLife));
+                if (baseCPM < 1) { clearInterval(decayInterval); baseCPM = 0; }
+                renderCPM();
             }, 270);
 
             // 3秒后显示推导区
@@ -2598,6 +2933,7 @@ function showCardPreview(cardId) {
 
         // 点击盖革计数器图标查看曲线
         document.getElementById('geigerIcon').addEventListener('click', function() {
+            if (!geigerOn) { showTip('请先打开盖革计数器', true); return; }
             if (expState === 'exp1') showCurveModal(1);
             else if (expState === 'exp2') showCurveModal(2);
             else if (expState === 'exp3' || expState === 'derive' || expState === 'complete') showCurveModal(3);
@@ -4159,7 +4495,8 @@ if (zId === 'hospital' || zId === 'farm') { tip.style.width = '600px'; tip.style
             hospital_card: 'rare',
             factory_card: 'rare',
             farm_card: 'rare',
-            archeology_card: 'rare'
+            archeology_card: 'rare',
+            radioactive_apprentice: 'common'
         };
         
         // 卡牌显示名称
@@ -4184,7 +4521,8 @@ if (zId === 'hospital' || zId === 'farm') { tip.style.width = '600px'; tip.style
             hospital_card: '碘-131 · 医疗应用',
             factory_card: '钴-60 · 工业探伤',
             farm_card: '磷-32 · 农业示踪',
-            archeology_card: '碳-14 · 考古定年'
+            archeology_card: '碳-14 · 考古定年',
+            radioactive_apprentice: '放射性学徒'
         };
         
         // 卡牌符号
@@ -4209,7 +4547,8 @@ if (zId === 'hospital' || zId === 'farm') { tip.style.width = '600px'; tip.style
             hospital_card: '💊',
             factory_card: '🏭',
             farm_card: '🌾',
-            archeology_card: '🏺'
+            archeology_card: '🏺',
+            radioactive_apprentice: '☢️'
         };
         
         // 卡牌描述
@@ -4234,7 +4573,8 @@ if (zId === 'hospital' || zId === 'farm') { tip.style.width = '600px'; tip.style
             hospital_card: 'I-131发射β射线，被甲状腺吸收，用于治疗甲亢和甲状腺癌',
             factory_card: 'Co-60发射强γ射线，穿透金属检测焊缝和管道内部缺陷',
             farm_card: 'P-32作为示踪原子加入肥料，追踪磷元素在植物体内分布',
-            archeology_card: 'C-14半衰期5730年，通过测量剩余量推算文物年代'
+            archeology_card: 'C-14半衰期5730年，通过测量剩余量推算文物年代',
+            radioactive_apprentice: '成功区分放射性同位素与非放射性同位素'
         };
         
         // 全局卡牌收集状态
@@ -4259,7 +4599,8 @@ if (zId === 'hospital' || zId === 'farm') { tip.style.width = '600px'; tip.style
             hospital_card: false,
             factory_card: false,
             farm_card: false,
-            archeology_card: false
+            archeology_card: false,
+            radioactive_apprentice: false
         };
 
         // 从 step1Exp 和 step2Exp 同步卡牌状态
@@ -4281,7 +4622,7 @@ function showCardAlbum() {
     overlay.className = 'album-overlay';
     
     let cardsHtml = '';
-    const cardOrder = ['protium', 'deuterium', 'tritium', 'knowledge', 'reaction1', 'positron', 'reaction2', 'neutrino', 'discovery', 'heritage', 'application_expert', 'protection_guard', 'ct1', 'ct2', 'ct3', 'ct4', 'ct_expert', 'hospital_card', 'factory_card', 'farm_card', 'archeology_card'];
+    const cardOrder = ['protium', 'deuterium', 'tritium', 'knowledge', 'radioactive_apprentice', 'reaction1', 'positron', 'reaction2', 'neutrino', 'discovery', 'heritage', 'application_expert', 'protection_guard', 'ct1', 'ct2', 'ct3', 'ct4', 'ct_expert', 'hospital_card', 'factory_card', 'farm_card', 'archeology_card'];
     
     cardOrder.forEach(cardId => {
         const isObtained = globalCollectedCards[cardId];
@@ -4482,18 +4823,30 @@ function showCardAlbum() {
                 return kids;
         }
 
-        // ===== Step 1: 1页（完整组装交互） =====
+        // ===== Step 1: 2页（同位素构建 + 放射性甄别） =====
         (function() {
                 var stepEl = document.getElementById('step1Exp');
                 if (!stepEl) return;
                 var container = document.createElement('div');
                 container.id = 'subSlides_step1';
                 container.style.width = '100%';
-                var page = makeSlide('step1', 1, true);
-                var kids = getStepChildren(stepEl);
-                for (var i = 0; i < kids.length; i++) page.appendChild(kids[i]);
-                container.appendChild(page);
-                finishSlides('step1', container, 1);
+                var allKids = getStepChildren(stepEl);
+                var slide1Kids = [];
+                var slide2Kids = [];
+                for (var i = 0; i < allKids.length; i++) {
+                    if (allKids[i].id === 'discriminationSlideContent') {
+                        slide2Kids.push(allKids[i]);
+                    } else {
+                        slide1Kids.push(allKids[i]);
+                    }
+                }
+                var slide1 = makeSlide('step1', 1, true);
+                for (var j = 0; j < slide1Kids.length; j++) slide1.appendChild(slide1Kids[j]);
+                container.appendChild(slide1);
+                var slide2 = makeSlide('step1', 2, false);
+                for (var k = 0; k < slide2Kids.length; k++) slide2.appendChild(slide2Kids[k]);
+                container.appendChild(slide2);
+                finishSlides('step1', container, 2);
         })();
 
         // ===== Step 2: 6页（档案→实验→推导1→推导2→推导3→总结） =====
