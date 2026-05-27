@@ -1601,6 +1601,7 @@ function showCardPreview(cardId) {
     <div id="experimentView" style="color: white;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 15px;">
             <h4 style="font-size: 1.6rem; margin:0;">🧪 重现 · α粒子轰击铝箔实验</h4>
+            <button id="resetExpBtn" style="background:#4a2a2a; border:1px solid #cc5555; color:#ffaaaa; padding:6px 16px; border-radius:20px; cursor:pointer; font-size: 1.6rem; margin-right:10px;">🔄 重置实验</button>
             <button id="backToArchiveBtn" style="background:#3a2a1a; border:1px solid #8b5a2b; color:#e8c88a; padding:6px 16px; border-radius:20px; cursor:pointer; font-size: 1.6rem;">📁 返回档案</button>
         </div>
 
@@ -1816,6 +1817,9 @@ function showCardPreview(cardId) {
 
         if (enterBtn) enterBtn.addEventListener('click', showExperiment);
         if (backToArchiveBtn) backToArchiveBtn.addEventListener('click', showArchive);
+
+        var resetExpBtn = document.getElementById('resetExpBtn');
+        if (resetExpBtn) resetExpBtn.addEventListener('click', initExperiment);
 
         // ========= 实验状态机 =========
         let expState = 'idle'; // idle|exp1|exp2|exp3|derive|complete
